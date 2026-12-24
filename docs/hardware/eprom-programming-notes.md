@@ -94,3 +94,81 @@ For the peephole test, the shutter window was opened so that only the Kapton lay
 Photo and video reference:
 
 - External Google Photos album: https://photos.app.goo.gl/2X9sLU1n8wPv37jN6
+
+## 27C256 replacement compatibility research, 2026-12-24
+
+The preservation objective is to retain the original six VS. Super Mario Bros. EPROMs and use the already acquired TI TMS27C256JL-family stock for cabinet operation. The original dump validation, physical chip inventory and preservation hashes are recorded in [VS. Super Mario Bros. ROM Preservation](vs-super-mario-bros-rom-preservation.md).
+
+### Datasheet and motherboard comparison
+
+All original devices (Intel D2764A / D2764A-3 and Mitsubishi M5L2764K) are 28-pin, 5 V read, 8 KiB UV EPROMs. The TMS27C256JL is a 28-pin, 5 V read, 32 KiB CMOS UV EPROM with TTL-compatible I/O. TI's 1988 selection guide explicitly lists the unsuffixed TMS27C256JL as a 250 ns part (5% VCC tolerance), consistent with the original 250 ns-class devices; markings on individual replacement chips should still be checked.
+
+| Pin | Original 2764 family | TMS27C256JL |
+| --- | --- | --- |
+| 1 | VPP | VPP |
+| 14 | GND | GND |
+| 20 | /CE | /CE |
+| 22 | /OE | /OE |
+| 26 | NC | A13 |
+| 27 | /PGM | A14 |
+| 28 | VCC | VCC |
+
+All other address/data pin assignments match. Pin 26 is the key board-specific difference. The published Nintendo MDS-02-CPU schematic is a useful comparative reference but is not an exact schematic for the installed MDS-01-CPU revision.
+
+Primary references:
+
+- [TI 1988 Semiconductor Products Master Selection Guide, product identification table](https://www.bitsavers.org/components/ti/_dataBooks/1988_SSYC005A_TI_Semiconductor_Products_Circuit_Design_Tools_and_Support_Master_Selection_Guide.pdf#page=129).
+- [TI TMS27C256 datasheet, historical 1985 revision](https://deramp.com/downloads/mfe_archive/050-Component%20Specifications/Texas%20Instruments/Memory%20Components/MOSMemory-1986-06-EPROMs%20-%20PROMs.pdf#page=37).
+- [Intel 2764A datasheet, pin configuration](https://trackballs.eu/media/Fulcrum/D2764-20.pdf#page=2).
+- [Mitsubishi M5L2764K datasheet](https://suzushoweb.com/pdf_file/5704758a278a6.pdf#page=1).
+- [Nintendo VS. System schematic, MDS-02-CPU (comparison only)](https://arcarc.xmission.com/PDF_Arcade_Nintendo/VS_Table_Schem.pdf#page=4).
+
+### MDS-01-CPU unpowered socket measurements
+
+Approximately 20 continuity/resistance checks across the empty ROM sockets were consistent. Measurements were made both within individual sockets and between corresponding pins on different sockets.
+
+| Measurement | Observed result |
+| --- | --- |
+| 27 to 28, within socket | Continuity |
+| 26 to 28, within socket | OL / no continuity |
+| 26 to 14, within socket | OL / no continuity |
+| 14 to 28, within socket | 120 ohms in circuit |
+| 14 to 14, across sockets | 0 ohms / continuity |
+| 26 to 26, across sockets | OL / no continuity |
+| 27 to 27, across sockets | 0 ohms / continuity |
+| 28 to 28, across sockets | 0 ohms / continuity |
+
+Pin 27 is common with the +5 V rail, so A14 is held high in the replacement devices. Pin 26 appears individually isolated from both rails and from corresponding pins of other sockets; this strongly supports a floating A13 but does not independently prove the absence of every possible connection. The 120-ohm reading is an unpowered, in-circuit rail resistance, not a live operating-current measurement or PSU validation.
+
+### Programming layout
+
+Each validated 8192-byte original dump is to be repeated four times in a 32768-byte replacement image:
+
+| Replacement address range | Data |
+| --- | --- |
+| `0x0000-0x1FFF` | Original 8 KiB image |
+| `0x2000-0x3FFF` | Identical copy |
+| `0x4000-0x5FFF` | Identical copy |
+| `0x6000-0x7FFF` | Identical copy |
+
+With A14 high, the upper two banks are selected according to A13; because every bank contains identical data, either selection returns the intended bytes under stable read conditions. This does not guarantee electrically stable behavior of a floating CMOS input. The original 8 KiB artifacts and their hashes remain unchanged; the 32 KiB images are derivative programming files, not replacement archival dumps.
+
+### External field reports and practical precedent
+
+- [KLOV: 27C256 suitable replacement for D2764 EPROM? Tron freeplay](https://forums.arcade-museum.com/threads/27c256-suitable-replacement-for-d2764-eprom-tron-freeplay.376218/) (May 2016). This is the closest documented substitution found. An owner replaced an Intel D2764 with a 27C256 and discussed both floating address inputs and a pull-up resistor. The initial mirrored-image attempt failed because an extra zero byte had been accidentally inserted before one of the 8 KiB blocks, shifting subsequent data. After comparing with an automatically generated image and correcting the error, the original game code operated on the 27C256. No resistor installation was reported; the actual state of the extra address input was not established. A separate issue with modified game code did not invalidate the successful stock-code substitution.
+- [KLOV: Which EPROMs to buy?](https://forums.arcade-museum.com/threads/which-eproms-to-buy.397734/) (February 2017). An experienced repairer reports using 27512-family replacements for smaller 28-pin EPROMs including 2764, 27128 and 27256, reducing the number of devices that must be stocked. No pull-up requirement is specified for those native-size substitutions.
+- [UKVAC: Advice on replacing 4x2764 with 1x27256](https://www.ukvac.com/forum/threads/advice-on-replacing-4x2764-with-1x27256.24951/) (2014 thread; September 2017 update). A Space Pilot repair/modification used a W27C512 with eight repeated 8 KiB images instead of a 2764. The piggyback implementation used an output-enable connection; no additional address pull-up was reported. This is corroborating evidence for mirroring, not an identical motherboard or chip configuration.
+- [Arcade-Cabinets.com resources](https://www.arcade-cabinets.com/resources.shtml) provides dedicated conversion utilities for 2764 images to 27256 and 27512, illustrating that mirroring into larger EPROMs is established arcade repair practice.
+- [Making Commodore 64 ROM Socket Adapters](https://weaselsworld.com/library/commodore/archives/peter-schepers-archive/making-commodore-64-rom-socket-adapters/) describes the use of a 4.7 kΩ pull-up or direct logic-level connections for otherwise unused higher address inputs. This supports the engineering practice of defining those inputs, not a finding that pull-ups were required on the Nintendo board.
+- [TI: Implications of Slow or Floating CMOS Inputs (SCBA004E)](https://www.ti.com/lit/an/scba004e/scba004e.pdf) explains the general risk of undefined CMOS input levels, including increased supply current and unwanted switching. Mirroring removes the data-selection concern but does not remove these electrical risks.
+
+No independent published case was located establishing either successful operation or a required pull-up for the exact TMS27C256JL substitution on an MDS-01-CPU board. The reports above establish practical precedent for larger EPROM substitutions, but are not a substitute for functional validation on this board.
+
+### Planned functional validation and preservation decision
+
+- Blank-check and program replacement stock with the correct TMS27C256-family programmer profile; validate the complete 32768-byte readback and compare each of the four 8192-byte banks independently against its corresponding original preservation hash.
+- After separate PSU and motherboard validation, perform an initial controlled functional test with the mirrored replacements and no added resistors, retaining the originals out of service.
+- If instability or abnormal EPROM behavior occurs, test a reversible 10 kΩ pull-up between pins 26 and 28 on a sacrificial 28-pin machined-pin socket. With both A13 and A14 high, only the top 8 KiB bank should be selected. A pull-up is preferable for defined CMOS input levels in long-term operation even if resistor-free testing works.
+- Do not modify the original motherboard sockets or original EPROMs. Record any resistor-free and biased test results separately rather than treating a successful programmer readback as proof of cabinet compatibility.
+
+As of 2026-12-24, this is a research and bench-measurement record; the six replacement EPROMs have not yet been programmed or functionally validated in the cabinet.
