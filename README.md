@@ -29,6 +29,8 @@ The original EPROMs will be removed, read repeatedly, and verified before any ru
 
 The `RP2C04-0004` PPU will remain installed. No reliable expendable drop-in replacement has been identified, and removing it would add mechanical risk without a preservation benefit.
 
+**2026-12-24 preservation status:** All six original EPROMs have been dumped, verified by repeated matching reads, and cross-checked against the documented MAME Set E Rev 4 hashes. The clean backup and full diagnostic archive are retained separately. See [ROM preservation results](docs/hardware/vs-super-mario-bros-rom-preservation.md#2026-12-24---original-eprom-dump-and-verification). Replacement-EPROM programming and cabinet runtime testing remain pending.
+
 ## Documentation
 
 - [VS. Super Mario Bros. ROM Preservation](docs/hardware/vs-super-mario-bros-rom-preservation.md)

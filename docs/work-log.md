@@ -1,5 +1,11 @@
 # Restoration Work Log
 
+## 2026-12-24 - Original EPROM preservation and programmer diagnostics
+
+All six installed MDS-SM4 EPROMs were successfully dumped on the Windows 7/GQ-4X bench setup. Intermittent stuck-high data bits and all-FF reads initially affected the Intel devices, even when repeated reads were identical. A known-good 1C reread exposed the intermittent read-path problem. After socket cleaning, USB cable-end cleaning/reconnection and a laptop reboot, the affected reads were recovered and verified. The two Mitsubishi devices passed on their first attempts.
+
+All six accepted 8 KiB images have matching repeated reads and match the documented MAME Set E Rev 4 CRC32 and SHA-1 values (48 KiB total). The clean backup was separated from the complete diagnostic archive; SHA-256 hashes were rechecked after cleanup and renaming. See [ROM preservation results and hash manifest](hardware/vs-super-mario-bros-rom-preservation.md#2026-12-24---original-eprom-dump-and-verification) for the failure sequence and final manifest. No replacement programming or runtime test is recorded at this stage.
+
 ## 2026-06-10 - Marquee lighting inspection and retrofit
 
 Worked through the marquee lighting assembly after noticing an unexplained dangling plug and tracing it into the top of the cabinet.
