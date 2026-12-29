@@ -8,6 +8,8 @@ The December 24 EPROM substitution work led to a separate idea: instead of repea
 
 Candidate parts have been acquired or ordered for bench prototyping. The detailed [initial concept, preservation requirements, prior art and validation sequence](hardware/reversible-modernization.md) are recorded now, before circuit implementation or community outreach. This is a planning milestone; replacement EPROM programming, cabinet power-up and modernization/bank-selection tests remain pending.
 
+A further independently conceived refinement is [socket middleware](hardware/reversible-modernization.md#socket-middleware-stacked-socket-pin-isolation-2026-12-28): two stacked sacrificial DIP sockets with selected motherboard-facing pins isolated and intercepted at the middle interface. A detachable harness would connect those taps to the bank selector without permanent motherboard or cage alterations. The construction is proposed, not yet physically tested.
+
 ## 2026-12-24 - Original EPROM preservation and programmer diagnostics
 
 All six installed MDS-SM4 EPROMs were successfully dumped on the Windows 7/GQ-4X bench setup. Intermittent stuck-high data bits and all-FF reads initially affected the Intel devices, even when repeated reads were identical. A known-good 1C reread exposed the intermittent read-path problem. After socket cleaning, USB cable-end cleaning/reconnection and a laptop reboot, the affected reads were recovered and verified. The two Mitsubishi devices passed on their first attempts.

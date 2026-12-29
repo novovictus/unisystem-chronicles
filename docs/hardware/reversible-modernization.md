@@ -60,6 +60,32 @@ With a compatible CPU and PPU installed on each half of the original board, four
 
 Compatibility is conditional on the actual game ROM layout, PPU, protection, DIP settings, and gameplay behavior. Titles requiring mapper daughterboards or different memory maps are outside the initial simple bank-selection scope. The external cage interface cannot by itself select the additional EPROM address inputs; a small removable internal selector harness would connect the socket adapters to an external selector.
 
+### Socket middleware: stacked socket pin isolation, 2026-12-28
+
+After recording the initial modernization and bank-selection concept, I independently conceived a low-profile, removable way to intercept selected IC pins using two ordinary DIP sockets rather than a custom PCB or permanent board modification. This specific construction idea came from considering the mechanical and electrical constraints of the existing socket layout, not from referencing another adapter design.
+
+The proposed assembly sandwiches two sacrificial 28-pin machined-pin sockets. The lower socket has only the motherboard-facing legs for the selected signals removed, while the upper contacts remain intact. The corresponding pins on the upper socket are tapped at the interface between the two sockets. All other pins pass straight through to the original motherboard socket.
+
+```text
+27C256 replacement EPROM
+          |
+Upper DIP socket
+          |-------- A13 / A14 taps
+Lower DIP socket
+          |        (motherboard-facing pins 26/27 isolated)
+Original Nintendo ROM socket
+          |
+Original motherboard
+```
+
+For this application, the isolated signals are A13 (pin 26) and A14 (pin 27). The latter must be prevented from contacting the motherboard's existing +5 V connection. The tap wires from six adapters would join two common address-select buses per game side. A detachable three-conductor harness (A13, A14 and logic ground) could route through an existing cage opening to a manual or future electronic selector. The original cage, sockets and wiring remain unmodified.
+
+The proposed manual selector uses nominal 10 kΩ pull-ups to the board's +5 V on the internal harness, with the external switches selecting ground. Keeping those pull-ups inside the cage would establish a default high/high bank when the external selector is unplugged, provided the internal harness remains connected. No external supply is necessary for this passive selector. Initial operation remains power-off selection followed by a fresh boot.
+
+The broader design principle is a removable IC-socket middleware layer: isolate, expose and optionally reroute individual pins without altering the host PCB or original IC. The same approach may be useful for other vintage hardware, diagnostic taps and higher-capacity ROM substitutions. A purpose-designed interposer PCB could follow if the socket-sandwich prototype proves mechanically or electrically impractical.
+
+Before applying power, verify that the chosen socket construction actually allows removal of the lower legs without damaging the retained contacts. Confirm continuity on all 26 unaffected pins, isolation of both intercepted signals from the corresponding motherboard contacts, absence of adjacent-pin shorts, correct bias levels, sufficient cage clearance, and strain relief for the tap wires. Only expendable adapters and replacement EPROMs are involved. This is an independent conceptual refinement, not a tested assembly or a claim of general invention.
+
 ## Independent development and related prior art
 
 The design was conceived from the existing EPROM substitution work before reviewing commercial multigame implementations. Bank switching is an established engineering technique; no claim of inventing it, being the first to apply it to this platform, or of commercial exclusivity is made.
