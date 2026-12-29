@@ -37,6 +37,7 @@ The `RP2C04-0004` PPU will remain installed. No reliable expendable drop-in repl
 - [VS. UniSystem ROM and PPU Compatibility Notes](docs/hardware/vs-rom-ppu-compatibility.md)
 - [EPROM Programming Notes](docs/hardware/eprom-programming-notes.md)
 - [Restoration Work Log](docs/work-log.md)
+- [Reversible VS. UniSystem Modernization](docs/hardware/reversible-modernization.md)
 
 ## Project goals
 
@@ -45,6 +46,12 @@ The `RP2C04-0004` PPU will remain installed. No reliable expendable drop-in repl
 - Preserve original EPROM contents and hardware provenance.
 - Produce high-resolution scans and photo documentation where useful.
 - Publish technical observations that may help other Nintendo VS. System restorations.
+
+## Reversible modernization, 2026-12-28
+
+Following the original EPROM preservation work, I am exploring a self-funded, open engineering project to modernize the cabinet's power, display, audio and diagnostic interfaces without cutting its existing wiring or altering the original Nintendo hardware. A secondary research objective is selectable game banks using the extra address lines on individual 27C256 replacement EPROMs in the original motherboard sockets, potentially supporting four games per side and eight across both halves of the board.
+
+The modernization and bank-selection architecture is proposed, not yet validated. See the [initial design intent and development plan](docs/hardware/reversible-modernization.md). Community collaboration and reproducible documentation are the goals, rather than a competing commercial multigame product.
 
 ## Prior Nintendo machines
 

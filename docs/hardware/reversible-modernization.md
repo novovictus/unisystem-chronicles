@@ -1,0 +1,86 @@
+# Reversible VS. UniSystem Modernization
+
+## 2026-12-28 - Initial design intent
+
+This is the initial concept record for a self-funded hobbyist engineering and preservation project. The goal is to make my Nintendo VS. UniSystem usable, maintainable and adaptable without sacrificing its original hardware, wiring or provenance. I intend to document the research openly, invite collaboration and eventually share reproducible designs and bills of materials. Developing a competing commercial multigame product is not the objective.
+
+The idea builds on the cabinet's existing restoration. The marquee lighting retrofit retained the original fixture and cabling; the original ROMs have now been dumped and verified, and replacement EPROMs were acquired to preserve them out of service. A removable modernization interface is a logical extension of that approach.
+
+The concepts below are proposals, not tested or completed designs. As of this date, the replacement EPROMs have not been programmed and no modernization circuit or bank selector has been functionally validated.
+
+## Preservation and design requirements
+
+- Retain the original Nintendo motherboard, CPU/APU, PPU, RF cage, filter boards, wiring harness and cabinet hardware. Preserve the harness as found, including evidence of earlier conversion work.
+- Avoid cutting or splicing existing wiring, altering motherboard traces, removing original sockets or drilling new cabinet holes. Any replacement wiring or modified components should belong to the removable prototype.
+- Retain the original CRT and power supply rather than discard them. Investigate mounting a spare LCD independently over the existing CRT without loading or modifying the tube or its chassis. Actual fit, clearance and isolation remain to be verified.
+- Make each subsystem independently accessible, serviceable, replaceable and testable. Use common connectors, screw terminals, wire and commodity modules where practical.
+- Use original Nintendo game hardware rather than replace it with an emulator.
+
+## Modular modernization interface
+
+The first stage is a no-cut diagnostic and power/A/V breakout that connects at the exposed edge connectors on the outside of the original RF cage. The exact connector orientation, pin mapping, rail requirements and current capacity must be verified against the cabinet and documentation before power is applied.
+
+The initial design evolved from an inline pigtail harness with accessible, individually bridgeable conductors. Removing a jumper or disconnecting a terminal would permit isolation, measurement, alternate power injection or signal rerouting without modifying the original harness. A permanently connected dual-row barrier strip is not inherently an isolatable terminal; the selected terminal arrangement must actually provide independent separation where required.
+
+For a proof of concept, the cabinet can be tested with a removable replacement edge-connector harness terminating in screw terminals, with the original cabinet harness disconnected as appropriate. A complete pass-through version and original control-panel interface would require the appropriate mating connectors. A small wood mounting panel, similar in spirit to the original power-supply mounting arrangement, is a practical prototype base for the modules, strain relief and protective covers.
+
+Candidate modules:
+
+| Function | Initial approach |
+| --- | --- |
+| Power | Existing quality ATX PSU, ATX breakout, verified +5 V/+12 V distribution and separately fused branches; validate connector current capacity, loaded voltages and ground references |
+| Auxiliary voltage | Commodity adjustable buck/boost modules (LM2596 and MT3608 on hand); use only if the specific load and voltage requirements justify them and testing demonstrates suitability, including any 24 V coin-counter supply |
+| Video | Three-channel analog RGB polarity conversion as needed for the Nintendo output, followed by a GBS-8200 CGA-to-VGA scaler and spare LCD; validate sync, polarity, amplitude and termination |
+| Audio | Proper signal-level conversion and separate amplifier module, with existing speaker hum and speaker compatibility evaluated independently |
+| Diagnostics | Labeled, insulated and accessible terminals with removable links where isolation or injection is useful |
+| Controls | Retain the cabinet controls via a verified mating interface; route the selected game side without modifying the existing control harness |
+
+Parts already available or ordered include 44-pin 3.96 mm female edge connectors, an ATX breakout, terminal strips and miniature screw terminals, perfboard, wire, passive components, transistor stock, buck and boost modules, PAM8403 amplifier modules, 27C256 EPROMs and machined-pin DIP sockets. Existing parts-bin hardware includes suitable candidate ATX supplies, LCDs, a GBS-8200 V4.0 from my 2013-2014 mobile arcade test rig, and mounting/strain-relief hardware. These are prototype resources, not a verified final BOM.
+
+A later revision could consolidate the external functions onto a purpose-designed PCB with a right-angle connector mounting directly to the cage filter board, while keeping the retrofit removable. That is a longer-term objective, not a prerequisite for the prototype.
+
+## Native ROM-socket bank selection
+
+The game-switching idea originated from the December 24 [27C256 substitution research and socket measurements](eprom-programming-notes.md#27c256-replacement-compatibility-research-2026-12-24). The original 2764-class EPROMs are 8 KiB, while the acquired 27C256 devices are 32 KiB. The initial preservation plan was to mirror each original image four times throughout the replacement device. Instead of duplicating the same data indefinitely, the extra address lines present an opportunity to select separate 8 KiB banks while retaining the six original motherboard ROM positions and native Nintendo address decoding.
+
+For each of the six replacement EPROMs, four 8 KiB images corresponding to that same physical socket could occupy the four banks. A13 (pin 26) and A14 (pin 27) would select the same bank across all six devices on a given game side.
+
+| A14 | A13 | Per-device address range |
+| --- | --- | --- |
+| 0 | 0 | `0x0000-0x1FFF` |
+| 0 | 1 | `0x2000-0x3FFF` |
+| 1 | 0 | `0x4000-0x5FFF` |
+| 1 | 1 | `0x6000-0x7FFF` |
+
+Rather than consolidate program and graphics storage onto a dedicated multigame daughterboard, the proposed design would use higher-capacity replacement EPROMs in each original ROM position, with removable sacrificial socket adapters exposing the additional address inputs to a shared selector harness. The socket measurements on this MDS-01-CPU indicate that pin 26 is apparently unconnected and pin 27 is tied to +5 V. In particular, pin 27 must be isolated from the motherboard connection before A14 can be driven low. Both selector inputs must be held at defined logic levels and the adapter isolation verified before applying power.
+
+The initial experiment requires only two bank-select connections, pull-up resistors and jumpers or manual switches. Bank selection is initially to occur with power off, followed by a fresh boot. No powered switching is assumed safe without a validated reset/selection sequence.
+
+With a compatible CPU and PPU installed on each half of the original board, four banks per side could ultimately provide up to eight selectable game configurations in one cabinet. The first implementation is one side only with the existing RP2C04-0004 PPU; a second CPU and suitable PPU, ROM stock, side routing and correct game-specific DIP settings would be needed for the expanded concept. The original [VS. Super Mario Bros. installation instructions](https://arcarc.xmission.com/PDF_Arcade_Nintendo/VS_Super_Mario_Bros.pdf#page=3) distinguish the UniSystem sub-side setup and its RP2A04 custom IC from the DualSystem main-side setup. The actual installed side and companion socket population must be verified before any second-side experiment; the existing PPU remains undisturbed until there is a demonstrated reason to move it. This is not a proposal to convert the cabinet physically to a DualSystem. Only one game path would be presented to the original UniSystem controls and display at a time.
+
+Compatibility is conditional on the actual game ROM layout, PPU, protection, DIP settings, and gameplay behavior. Titles requiring mapper daughterboards or different memory maps are outside the initial simple bank-selection scope. The external cage interface cannot by itself select the additional EPROM address inputs; a small removable internal selector harness would connect the socket adapters to an external selector.
+
+## Independent development and related prior art
+
+The design was conceived from the existing EPROM substitution work before reviewing commercial multigame implementations. Bank switching is an established engineering technique; no claim of inventing it, being the first to apply it to this platform, or of commercial exclusivity is made.
+
+A subsequent literature and product search found related projects that demonstrate the broader feasibility of multigame operation on original Nintendo hardware:
+
+- [HighScoreSaves Nintendo VS multigame kits](https://www.highscoresaves.com/Free-Play-and-High-Score-Save-Kits/vs-Nintendo-Multigame/) and the [published installation guide](https://www.highscoresaves.com/media/57/7a/d8/1755357465/Nintendo%20VS%20Red%20Tent%20Dual%20Screen%20Multigame%20Kit%20Install%20Guide%20compressed.pdf#page=7) describe consolidating the four program and two graphics ROMs into two larger devices on a dedicated daughtercard.
+- [Nintendo Multi VS Lite discussion](https://forums.arcade-museum.com/threads/newbie-red-tent-owner.479711/) documents a multigame kit for titles that use the standard motherboard ROM sockets.
+- [Nintendo VS Switcher review, 2008](https://forums.arcade-museum.com/threads/review-nintendo-vs-switcher.47993/) and the [VS Interchanger](https://www.ebay.com/itm/237200150343) illustrate selecting between populated motherboard halves without requiring a second cabinet.
+- [Vector Labs VS selector](https://www.vector-labs.com/index_vs_selector.html) selects between multiple physical game motherboards.
+- [Goonies/Gradius switcher discussion](https://forums.arcade-museum.com/threads/vs-goonies-live-stream-friday-night-3-13-20.467297/) documents switching games on an existing game-specific Nintendo daughterboard.
+
+I have not located a documented implementation matching the proposed six individual 27C256 devices, original motherboard socket layout and shared removable address selector. That is a limited research finding, not proof that no such implementation exists. The commercial products are useful prior art and potential complementary solutions; this project is independently designed around preservation and modernization, not a reproduction of their hardware.
+
+## Initial validation sequence
+
+1. Validate replacement EPROMs with four copies of each verified original image and verify each full-device readback and bank before installing.
+2. Independently validate the cabinet's power rails, signal conversion and grounding before controlled runtime testing with the SMB replacement ROMs.
+3. Build reversible adapters and test a defined A13 selection while retaining A14 high. Confirm that identical banks boot consistently before attempting different compatible game images.
+4. Isolate A14 as required and test all four banks, with power off between selections. Record actual results against the PPU and DIP configuration.
+5. Evaluate the second motherboard half, independent bank selection, and no-cut control/video/audio routing. A future controller could coordinate bank and side selection with a safe reset or reboot.
+6. Integrate only validated modules into the removable mounting assembly; consider an integrated PCB after the prototype and community feedback establish the requirements.
+
+Publication and collaboration can begin with the independent concept and measured results. PCB layout, firmware, a final BOM, licensing and any distribution of assembled hardware remain future decisions.

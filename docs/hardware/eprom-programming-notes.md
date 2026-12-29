@@ -172,3 +172,7 @@ No independent published case was located establishing either successful operati
 - Do not modify the original motherboard sockets or original EPROMs. Record any resistor-free and biased test results separately rather than treating a successful programmer readback as proof of cabinet compatibility.
 
 As of 2026-12-24, this is a research and bench-measurement record; the six replacement EPROMs have not yet been programmed or functionally validated in the cabinet.
+
+## Related proposed research, 2026-12-28
+
+The mirrored-image substitution research also motivated a separate proposal to use A13/A14 for selecting four distinct 8 KiB banks per replacement device, coordinated across the original six ROM sockets with removable adapters. See [Reversible VS. UniSystem Modernization](reversible-modernization.md#native-rom-socket-bank-selection). This is an unvalidated extension of the preservation work, not a change to the original dump or clone-validation record.

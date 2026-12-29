@@ -1,5 +1,13 @@
 # Restoration Work Log
 
+## 2026-12-28 - Reversible modernization and native ROM-socket bank-selection concept
+
+The restoration scope has expanded to investigation of a removable, no-cut external cabinet interface for ATX power, LCD video conversion, audio, diagnostics and control routing using commonly available components. The initial prototype is intended to use an edge-connector harness, accessible terminals and a removable mounting panel. A right-angle cage-mounted integrated PCB is a possible later revision.
+
+The December 24 EPROM substitution work led to a separate idea: instead of repeating the same 8 KiB image four times in each 27C256, use the additional A13/A14 address inputs to select aligned banks independently of the original motherboard address decoding. Six replacement EPROMs per side and a common selector connected through removable socket adapters could provide four game configurations per side, potentially eight with a suitably populated second side and side selection.
+
+Candidate parts have been acquired or ordered for bench prototyping. The detailed [initial concept, preservation requirements, prior art and validation sequence](hardware/reversible-modernization.md) are recorded now, before circuit implementation or community outreach. This is a planning milestone; replacement EPROM programming, cabinet power-up and modernization/bank-selection tests remain pending.
+
 ## 2026-12-24 - Original EPROM preservation and programmer diagnostics
 
 All six installed MDS-SM4 EPROMs were successfully dumped on the Windows 7/GQ-4X bench setup. Intermittent stuck-high data bits and all-FF reads initially affected the Intel devices, even when repeated reads were identical. A known-good 1C reread exposed the intermittent read-path problem. After socket cleaning, USB cable-end cleaning/reconnection and a laptop reboot, the affected reads were recovered and verified. The two Mitsubishi devices passed on their first attempts.
