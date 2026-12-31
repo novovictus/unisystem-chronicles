@@ -134,3 +134,69 @@ Software smoke tests passed using PowerShell 7.6.10:
 - The six archived outputs were retrieved and verified byte-for-byte against the generated images. The reference build, manifests and test logs are retained.
 
 Physical replacement EPROM programming, full-device readback, adapter continuity and isolation, defined A13/A14 selection, power validation and cabinet boot testing remain pending. Software validation establishes image integrity, not electrical compatibility or successful operation of the bank selector.
+
+## 2026-12-30 - MAME logical bank-selection validation
+
+A separate emulation experiment was created to exercise the exact six complete 27C256 programming images before applying power to the cabinet. A stock MAME 0.276 VS. UniSystem instance used the existing RP2C04-0004 configuration. A Lua selector read the six unchanged 32768-byte images, projected the selected 8192-byte window of each device into the native PRG/CHR memory regions, read back every byte and requested a soft reset. The native CHR banking behavior was retained. A Python launcher independently validated source identities, complete image hashes, all 24 slices, the installed MAME ROM definitions, native ROM audits and ordered selection/readback logs.
+
+This models the logical result of two shared address bits, not the electrical behavior of the socket adapters, address buses, bus contention, reset circuitry or a cold power cycle. The cabinet, original EPROMs and original PPU were not involved. Native boot archives were staged temporarily from the existing verified local collection.
+
+### First reference build: Ice Climber B-1 input diagnostic
+
+The first build used the bank order recorded above, with `iceclimb` (IC4-4 B-1) in bank 1. An initial launcher invocation exposed a MAME command-line spelling error (`-ini_path` should be `-inipath`); a separately retained corrected launcher was used for live testing.
+
+- Four matched-driver boots passed.
+- The single-instance cycle 0, 1, 2, 3, 0 completed all 54 emulated slice readbacks across matched and shared-instance tests, but Ice Climber produced a blank display in the shared SMB instance. Repeating at 1800 rather than 600 frames reproduced the failure.
+- The [MAME 0.276 VS driver](https://github.com/mamedev/mame/blob/mame0276/src/mame/nintendo/vsnes.cpp) assigns IC4-4 B-1 the `iceclmbj` input definition. It differs from the SMB definition at serialized controller bit mask `0x08` on both input ports.
+- A separately retained diagnostic Lua copy asserted those two bits for bank 1 only. The full cycle then produced five recognizable screens, with 30/30 slice readbacks passing. No ROM bytes were changed. This establishes an input-model dependency in the emulator, not an electrical diagnosis of the original cabinet.
+
+A [documented Nintendo C-062-44P-EX-01 conversion interface](https://forums.arcade-museum.com/threads/nintendo-c-062-44p-ex-01-documented.395161/) reportedly grounds Select 2 and Select 4. This is a plausible historical explanation for the B-1 configuration dependency, not proof of the exact circuit required on this MDS-01-CPU. The [standard VS P2 connector reference](https://mikesarcade.com/cgi-bin/spies.cgi?action=url&page=VS_System.html&type=pinout) identifies the SUB-side Select 2 and Select 4 contacts as 9 and 11 (MAIN-side K and M). No physical signals were grounded or modified.
+
+The original software build and diagnostic results have been retained as a useful partial pass. There was no reason to change historical ROM contents or add control switching to the prototype without testing a simpler alternative.
+
+### Alternate Ice Climber build: preferred P0 candidate
+
+The alternate Ice Climber set `iceclimba` (IC4-4 ?, distinct from B-1) uses the ordinary input definition in the same MAME driver. The unmodified PowerShell builder was rerun with bank 1 explicitly changed to that set. The original P0 build remains independently preserved.
+
+| Bank | A14 | A13 | Set | Per-device offset |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | `suprmrio` (verified original Set E Rev 4) | `0x0000` |
+| 1 | 0 | 1 | `iceclimba` (alternate IC4-4 ?) | `0x2000` |
+| 2 | 1 | 0 | `excitebkj` (EB4-4 A) | `0x4000` |
+| 3 | 1 | 1 | `cluclu` | `0x6000` |
+
+- Six image SHA-256 checks, 24 independently verified source slices, MAME XML identity checks, native ROM audits and simulated readback passed. The negative readback test correctly identified corruption in 6C, bank 2.
+- Only the four PRG slices in bank 1 changed. Banks 0, 2 and 3 are byte-for-byte identical to the first build, and both entire CHR images are identical (20/24 slices unchanged). The verified original SMB data remains preserved in bank 0.
+- Eight matched boots and 20 forward/reverse shared-instance selections at both 600 and 1800 frames produced recognizable screens with coherent colors. No protection-bit override or per-bank input remapping was used.
+- All four entered actual gameplay using ordinary coin, start, joystick and action-button inputs in both matched and shared-driver contexts. All four remained playable after switching away and returning. MAME's player labels differ between the SMB and other drivers; physical-equivalent ports were tested without per-bank remapping.
+- The tests comprised 23 completed MAME cases, 306 successful emulated 8 KiB slice readbacks, 540 real screenshots and 924 logged input transitions. The illustrated report, complete logs, scripts/diffs, manifests and evidence are retained privately.
+
+Select observations:
+
+| Game | Demonstrated | Not independently established |
+| --- | --- | --- |
+| VS. Super Mario Bros. | Coin/start, horizontal movement, A jump, scrolling and return to gameplay | B running-speed difference from walking |
+| VS. Ice Climber (alternate) | Mountain selection, movement, jumping, return to gameplay | Independent B attack impact |
+| VS. Excitebike | Race entry, lane changes, acceleration/score progression, return | Airborne bike pitch |
+| VS. Clu Clu Land | Gameplay after timing retry, path changes, progress, A wave and return | Independent B action |
+
+Overall status is **PARTIAL PASS against exhaustive control validation; PASS for the logical two-bit bank-selection engineering objective under emulation.** The alternate build is the preferred P0 programming candidate, with no evidence presently warranting additional bank-dependent control circuitry. Two-player operation, exact physical input mapping, DIP settings, electrical isolation, power-off selection and full-chip programmer readback remain hardware-stage requirements.
+
+Verified SHA-256 references for the alternate 32768-byte images:
+
+| Socket | SHA-256 |
+| --- | --- |
+| 6A | `a6774171d553904b9ceef66b597764758357378f2c3f8a2e511a002257814e63` |
+| 6B | `5227c7d414aeae23714bd0a013c4eb1d5990b9b5a6d05e43b3e0f399f3835458` |
+| 6C | `ef22b58de9e6e0dbb8b58400b2b4c994dad629d54bfc7d1d75e3fbae818772d8` |
+| 6D | `53eba382764707b6be57eff78c5215e719f7dcec41a1431f144acb48587e3a69` |
+| 8A | `2b860263d5d4b7ae402b84d675dfc10de16d4b45a217be2c7e206b30ad84de65` |
+| 8B | `3f5d063f8c8ae060856f85fb415f8201152089ed05e121e6788bc85bb8432e18` |
+
+### Extended compatibility experiment (in progress)
+
+The successful four-game reference creates a control group for deliberately testing edge cases in software before designing additional hardware. A separate experimental build is planned with `suprmrio` (bank 0), `vstetris` (bank 1), `btlecity` (bank 2) and `starlstr` (bank 3). These three additional games use the normal VS driver but support multiple PPUs through their game-specific DIP configuration. See [alternate PPU and missing-ROM research](vs-rom-ppu-compatibility.md#2026-12-30---extended-compatibility-research).
+
+The test holds the emulated PPU fixed at RP2C04-0004, compares native-driver references with fixed-DIP and separately labeled bank-dependent DIP diagnostics, and investigates Tetris's two absent socket positions through independent 0x00/0xFF padding and CHR mirroring variants. Additional six-ROM mismatched-palette titles may be used to distinguish color errors from boot or gameplay failures. Mapper-dependent and DualSystem titles remain separate architectural research.
+
+No extended experiment results are asserted yet. The preferred four-game alternate build is unchanged; no physical replacement EPROM programming or cabinet hardware validation has occurred.
