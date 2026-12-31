@@ -176,3 +176,20 @@ As of 2026-12-24, this is a research and bench-measurement record; the six repla
 ## Related proposed research, 2026-12-28
 
 The mirrored-image substitution research also motivated a separate proposal to use A13/A14 for selecting four distinct 8 KiB banks per replacement device, coordinated across the original six ROM sockets with removable adapters. See [Reversible VS. UniSystem Modernization](reversible-modernization.md#native-rom-socket-bank-selection). This is an unvalidated extension of the preservation work, not a change to the original dump or clone-validation record.
+
+## 2026-12-31 - P0 replacement EPROM programming and physical readback
+
+All six TI 27C256-family replacement EPROMs for the preferred Tetris Variant A (FF/FF) build were programmed on the Windows 7 GQ-4X bench (hardware revision 2.20, USB software revision 6.39; selected TMS27C256 profile). The first chip's blank check passed. Programming and independent dumping proceeded one device at a time, with each 32768-byte physical readback transferred to a separate BurnTest dump directory. The six uploaded readbacks' SHA-256 checksums were compared against the independently validated programming references.
+
+| Socket | Readback size | Physical SHA-256 | Result |
+| --- | ---: | --- | --- |
+| 6A | 32768 | `c1cee0307fd70d8334da112f39375c18fc011a10a0b1d8b065d94da3038de9dd` | PASS |
+| 6B | 32768 | `47bd803bbcf7f0ca771e9dccd1239396e9a1401267a6c5c73f1c1eda4758c441` | PASS |
+| 6C | 32768 | `9cac7921341c7ea776a7bf645ffaf0712d6719d67ca6091024cbe5ea4a7b61a4` | PASS |
+| 6D | 32768 | `284a2cbaa7909a724253183df504e37cd2b82fbd0daafa6630483f5247eb9457` | PASS |
+| 8A | 32768 | `a6eb2aefc342c5d2bd12eb7ad9346125a1d8a26096e1925c314949a514556912` | PASS |
+| 8B | 32768 | `a99d54f4c98e718d31f66ff5950c3fbb1ccc808a371677b0fe3f5edd156e6572` | PASS |
+
+6/6 physical readbacks matched the entire validated image, establishing equality across all 24 bank slices (192 KiB total). The apparent 6A discrepancy was merely Windows 7 CertUtil's space-delimited hex formatting, not changed bytes. Original chip contents, programming references, readbacks and programmer screen captures are retained separately. Physical cabinet operation has not yet been tested.
+
+This supersedes the earlier mirrored-image programming plan: the final four-game candidate is programmed directly, with SMB in bank 0 as the runtime control. The next bench task is the removable P1 power and A/V breakout to bypass the original PSU and CRT, before installing the EPROMs or energizing the motherboard. See [hardware-stage status](reversible-modernization.md#2026-12-31---physical-programming-pass-and-breakout-priority).
