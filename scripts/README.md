@@ -85,7 +85,7 @@ The MAME launcher scans local PPU/category ZIP directories and any root-level ZI
 
 ## PowerShell builder
 
-The published builder is the exact script used in the December 30, 2026 software and alternate-Ice-Climber smoke tests. SHA-256: `1e12eb636d6eec7ad5c991219174bb7c2f265513ba1f655df6356f22a1933ee4`.
+The published builder is the exact unmodified script used in the December 30, 2026 software, alternate-Ice-Climber and final Tetris-candidate tests. SHA-256: `1e12eb636d6eec7ad5c991219174bb7c2f265513ba1f655df6356f22a1933ee4`.
 
 Open PowerShell 7 in the repository root. Adjust the local library path as needed.
 
@@ -106,6 +106,12 @@ On Linux/macOS, use your local paths and forward slashes. PowerShell 7 is separa
 
 ### Preferred P0 build
 
+For the final Tetris candidate, enable the catalogued partial-ROM layouts:
+
+```powershell
+pwsh -NoProfile -File .\scripts\Build-UniSystemROMs.ps1 -Mode Build -Root $root -AllowPartial
+```
+
 Choose the installed RP2C04-0004 PPU, SUB side and the following games by their displayed **set identifiers**, not by a hard-coded menu number (menu order depends on locally present sets):
 
 | Bank | A14 | A13 | Offset | Set |
@@ -113,9 +119,9 @@ Choose the installed RP2C04-0004 PPU, SUB side and the following games by their 
 | 0 | 0 | 0 | 0x0000 | suprmrio |
 | 1 | 0 | 1 | 0x2000 | iceclimba |
 | 2 | 1 | 0 | 0x4000 | excitebkj |
-| 3 | 1 | 1 | 0x6000 | cluclu |
+| 3 | 1 | 1 | 0x6000 | vstetris |
 
-**Important:** The original tested builder retains the historical default iceclimb (IC4-4 B-1) for bank 1. Explicitly select iceclimba instead, and verify the displayed bank plan before confirming the build. The original default's additional input dependency was identified by MAME testing; see the [emulation findings](../docs/hardware/reversible-modernization.md#2026-12-30---mame-logical-bank-selection-validation).
+**Important:** The original tested builder retains the historical default iceclimb (IC4-4 B-1) for bank 1. Explicitly select iceclimba instead, and verify the displayed bank plan before confirming the build. The original default's additional input dependency was identified by MAME testing. Also explicitly select `vstetris` in bank 3, rather than `cluclu`; the original FF/FF builder output was validated under emulation. See the [emulation findings](../docs/hardware/reversible-modernization.md#2026-12-30---mame-logical-bank-selection-validation).
 
 The two common selector bits address four 8192-byte slices inside each 32768-byte EPROM image. The canonical SUB-socket order in the MAME regions is 6D, 6C, 6B, 6A for PRG and 8B, 8A for CHR. MAIN selection renames the corresponding outputs to 1A through 1D, 2A and 2B; this has not been tested on the physical MAIN half.
 
@@ -131,7 +137,7 @@ The builder pauses to review the bank plan, confirms exact input identity, verif
 
 Use only the six .bin files as programmer inputs. Preserve the manifest and completion marker with the reference images.
 
-The optional `-AllowPartial` flag exposes explicitly catalogued four/five-ROM layouts. Missing sockets are represented by 0xFF padding and tagged PAD_FF. Such a generated slice is not equivalent to an electrically empty socket. Titles needing mapper or protection hardware, light guns or a different architecture may be blocked. The catalog's selectable status indicates **software assembly eligibility**, not proven cabinet compatibility. Tetris padding/mirroring and alternate PPU experiments are separate research.
+The optional `-AllowPartial` flag exposes explicitly catalogued four/five-ROM layouts. Missing sockets are represented by 0xFF padding and tagged PAD_FF. Such a generated slice is not equivalent to an electrically empty socket. Titles needing mapper or protection hardware, light guns or a different architecture may be blocked. The catalog's selectable status indicates **software assembly eligibility**, not proven cabinet compatibility. The final P0 build uses exactly two synthetic PAD_FF slices (6D and 8A, bank 3). The [final P0 hashes and population results](../docs/hardware/reversible-modernization.md#2026-12-30---final-p0-tetris-candidate-and-emulation-validation) provide the verification target. Logical DIP `0xD0` is recommended under emulation; [physical polarity remains unverified](../docs/hardware/vs-rom-ppu-compatibility.md#preferred-common-dip-for-p0). The earlier six-ROM reference remains reproducible by selecting `cluclu` instead of Tetris.
 
 ### Verify independent physical readbacks
 
@@ -146,6 +152,8 @@ pwsh -NoProfile -File .\scripts\Build-UniSystemROMs.ps1 -Mode Verify -Root $root
 The verifier validates the saved reference images against the build manifest, checks full-size readbacks and each 8 KiB slice, identifies missing or corrupted devices/banks and writes a uniquely named Verify_*.csv report in the reference run directory. Failure returns exit code 1. No hardware is controlled. The positive and intentional corruption cases were tested using simulated readbacks; actual programmer verification remains pending.
 
 ## MAME test harness
+
+**Harness scope:** the published MAME plan and runners remain pinned to the earlier four-game reference (`suprmrio`, `iceclimba`, `excitebkj`, `cluclu`), not the final Tetris build. Reproduce those tests using that earlier bank plan and its exact image hashes. The separate final Tetris and extended DIP harnesses/results are retained as research evidence and are not included in this baseline harness.
 
 The MAME files are the tested alternate-Ice-Climber versions, including the corrected MAME `-inipath` option, forward and reverse cycles, and the standard-input gameplay experiments. The plan deliberately pins the six full image SHA-256 values, all 24 reference SHA-1 values, socket/region layout and exact game selections. It is **not a generic arbitrary-ROM emulator**: other arrangements or partial-ROM games require a separate, explicitly verified plan and compatible code.
 
@@ -172,7 +180,7 @@ The both mode performs four matched-driver cases plus shared-instance forward (0
 
 ### Gameplay tests (optional)
 
-These experimental runners are the exact scripts used to acquire ordinary cabinet-equivalent input and gameplay evidence for the preferred configuration. They use deterministic frame-based inputs, no special B-1 input override, and headless MAME. Run with the same absolute local paths from above:
+These experimental runners are the exact scripts used to acquire ordinary cabinet-equivalent input and gameplay evidence for the earlier Clu Clu Land reference configuration. They use deterministic frame-based inputs, no special B-1 input override, and headless MAME. Run with the same absolute local paths from above:
 
 ```bash
 python3 scripts/mame/gameplay_runner.py --mame "$MAME" --root "$ROOT" --images "$IMAGES" --output "$OUT/gameplay"
