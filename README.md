@@ -55,6 +55,8 @@ The modernization and bank-selection hardware architecture remains proposed, not
 
 **2026-12-30 P0 progress:** The first four-game, six-EPROM reference build passed software smoke tests, including independent verification of all 24 bank slices and simulated readback corruption detection. See [P0 image generation and software validation](docs/hardware/reversible-modernization.md#2026-12-30---p0-multibank-image-generation-and-software-smoke-test). Physical programming and cabinet testing remain pending.
 
+**2026-12-30 P0 emulation progress:** All four games in the alternate Ice Climber (`iceclimba`) build booted and entered gameplay in matched MAME drivers and one shared RP2C04-0004 instance without special input overrides. The original B-1 input dependency was reproduced and diagnosed separately. Logical bank-selection testing passed; exhaustive control testing remains partial, and no physical hardware test has occurred. The alternate build is the preferred P0 candidate. Separate Tetris, Battle City and Star Luster compatibility experiments are in progress. See [MAME bank-selection results](docs/hardware/reversible-modernization.md#2026-12-30---mame-logical-bank-selection-validation).
+
 ## Prior Nintendo machines
 
 This project is the first Nintendo arcade restoration I am documenting as a preservation-oriented workflow. The earlier machines below were owned, repaired, restored, or maintained before I kept formal preservation notes, so their details are reconstructed from memory and surviving machine context.
