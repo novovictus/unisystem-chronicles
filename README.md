@@ -38,6 +38,7 @@ The `RP2C04-0004` PPU will remain installed. No reliable expendable drop-in repl
 - [EPROM Programming Notes](docs/hardware/eprom-programming-notes.md)
 - [Restoration Work Log](docs/work-log.md)
 - [Reversible VS. UniSystem Modernization](docs/hardware/reversible-modernization.md)
+- [ROM Builder and MAME Validation Tools](scripts/README.md)
 
 ## Project goals
 
@@ -104,6 +105,11 @@ These earlier machines explain the conservative workflow used on the current Uni
 docs/
   work-log.md             Chronological restoration and bench work
   hardware/               EPROM, ROM, PPU, and compatibility references
+scripts/
+  Build-UniSystemROMs.ps1 Interactive ROM-bank builder and readback verifier
+  mame/                   Validated logical bank-selection and gameplay harness
+  README.md               Usage, local ROM directory layout and examples
+  SHA256SUMS.txt          Published tool integrity references
 ```
 
 ## Photos
