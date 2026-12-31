@@ -44,3 +44,23 @@ The current P0 reference build supersedes the June 10 burn/test batch for the fi
 - `RP2C04` PPUs can be physically and functionally interchangeable in some cases, but palette output changes and may be wrong.
 - The VS RGB PPU family matters. `2C03`, `2C04`, and `2C05` paths are not interchangeable assumptions.
 - Some titles, especially Tetris and Duck Hunt, have looser PPU behavior than a simple one-title/one-PPU rule suggests, so exact board photos, chip markings, DIP settings, and output validation matter.
+
+## 2026-12-30 - Ice Climber revision finding
+
+The original reference build used `iceclimb` (IC4-4 B-1). Although the PPU and six-ROM layout match the cabinet, the [MAME 0.276 VS driver](https://github.com/mamedev/mame/blob/mame0276/src/mame/nintendo/vsnes.cpp) models an additional active-low input on mask `0x08` for each controller port in this revision. It failed to display a recognizable scene in an otherwise successful shared-instance ROM-only cycle until those bits were asserted in a separate diagnostic. The alternate `iceclimba` (IC4-4 ?) revision booted and entered gameplay in the same fixed SMB machine model without special input assertions. It is now the preferred P0 selection. See [logical bank-selection validation](reversible-modernization.md#2026-12-30---mame-logical-bank-selection-validation). Historical test-batch entries above are retained as research history.
+
+## 2026-12-30 - Extended compatibility research
+
+The MAME 0.276 driver documents three additional normal VS machine configurations with alternate PPU selection via DIP switches. Native PPU refers to the palette used by the stock driver, not the sole supported PPU.
+
+| MAME set | Native PPU | ROM count | PPU DIP mask | Logical selection for RP2C04-0004 |
+| --- | --- | --- | --- | --- |
+| `vstetris` | RP2C04-0001 | 4 | `0xE0` | `0xC0` |
+| `btlecity` | RP2C04-0001 | 6 | `0xC0` | `0xC0` |
+| `starlstr` | 2C03 family | 6 | `0xE0` | `0xE0` |
+
+These are logical values read by the games, not confirmed physical DIP ON/OFF orientations. The differently encoded PPU settings mean a shared static DIP state cannot be assumed. The proposed experiment compares baseline, fixed `0xC0` and fixed `0xE0` values, keeping other DIP bits documented, and compares game-specific settings only as a separate diagnostic. The PPU palette itself remains fixed during the shared-instance run. The goal is to identify whether ordinary static DIP settings can avoid additional switching circuitry.
+
+Tetris uses 6C, 6B and 6A for PRG and 8B for CHR; 6D and 8A are absent in its native configuration. Its native driver exposes 8 KiB of CHR, whereas the six-ROM SMB driver exposes 16 KiB. In MAME, the normal CHR selection wraps to the available CHR region. The exploratory two-by-three factorial test will fill the absent 6D bank with 0x00 or 0xFF, and the absent 8A bank with 0x00, 0xFF or an exact mirror of 8B. This distinguishes padding effects from CHR mirroring without claiming that driven EPROM contents reproduce an electrically unpopulated socket.
+
+Other possible experiments include normal six-ROM sets with a deliberately mismatched PPU (Stroke & Match Golf, Ladies Golf, Mach Rider, Soccer and Pinball), to distinguish wrong colors from functional incompatibility. Five-ROM, special-control, protection, mapper and dual-system configurations require separate treatment. All are pending experiments, not established compatibility results.
