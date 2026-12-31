@@ -1,5 +1,13 @@
 # Restoration Work Log
 
+## 2026-12-30 - Emulated P0 bank selection and alternate Ice Climber
+
+The first reference build booted all four games under matched MAME drivers, but the shared SMB instance produced a blank Ice Climber B-1 display despite correct ROM region readbacks. A focused input-bit diagnostic restored the display. Rather than add control circuitry, a separate build with `iceclimba` was generated and independently validated; only four bank-1 PRG slices changed, with both CHR images unchanged.
+
+The alternate build passed the logical engineering objective under stock MAME 0.276: all four games booted in both bank-switch directions at 600 and 1800 frames, entered active gameplay using ordinary controls and remained playable after switching away and back. 306 emulated slice readbacks passed across 23 cases; 540 screenshots and 924 input transitions were captured. Some individual control effects remain inconclusive, so the exhaustive test is a partial pass. No cabinet power-up, physical programming or hardware verification was performed.
+
+The alternate build is the preferred P0 candidate. A separate extended compatibility study is in progress for Tetris, Battle City and Star Luster (DIP palette selection and Tetris missing-ROM padding/mirroring), without changing the preferred build. See [emulation results and next experiments](hardware/reversible-modernization.md#2026-12-30---mame-logical-bank-selection-validation).
+
 ## 2026-12-30 - P0 multibank ROM image software validation
 
 A reproducible four-game reference build was generated for the installed RP2C04-0004 PPU and SUB-side six-socket layout. The bank order is the verified original VS. Super Mario Bros. dump, VS. Ice Climber, VS. Excitebike (Japan) and VS. Clu Clu Land. Tetris is deferred until after the six-ROM hardware configuration has been validated.
