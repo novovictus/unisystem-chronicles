@@ -1,5 +1,11 @@
 # Restoration Work Log
 
+## 2026-12-31 - P0 physical EPROM programming and readback PASS
+
+All six replacement 27C256-family EPROMs (6A, 6B, 6C, 6D, 8A, 8B) were programmed with the validated preferred SMB / alternate Ice Climber / Excitebike Japan / Tetris FF/FF images on the Windows 7 GQ-4X bench. Each was independently dumped and all six 32768-byte readbacks matched the expected SHA-256 hashes, covering all 24 game-bank slices (192 KiB total). The apparent first-chip discrepancy was CertUtil's spaced hexadecimal output, not a hash mismatch. No Clu Clu Land intermediate burn was performed. See [physical programming record](hardware/eprom-programming-notes.md#2026-12-31---p0-replacement-eprom-programming-and-physical-readback).
+
+The next task is the removable P1 power and A/V harness/breakout to bypass the original power supply and CRT. Socket middleware and cabinet startup follow validation of the breakout, power and video environment. No replacement EPROM installation, electrical validation or cabinet boot has occurred.
+
 ## 2026-12-31 - Side Quest 01 completed; physical P0 candidate selected
 
 An independent architectural compatibility survey evaluated 33 additional VS sets with stock MAME 0.276: 91 completed runs, 34 native audits and 2,366 emulator screenshots. Sixteen sets were playable within the bounded test, two light-gun titles reached selection prompts, two RC2C05 sets failed initialization and thirteen additional mapper/special hardware sets exhibited dynamic bank changes before the first coin. Slalom's logical low CHR placement worked with FF, zero and mirror upper fills; literal high-half placement corrupted graphics. Full results, limitations and preservation details are in [Side Quest 01](hardware/side-quest-01-architectural-compatibility.md).
