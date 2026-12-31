@@ -62,6 +62,8 @@ The modernization and bank-selection hardware architecture remains proposed, not
 
 **2026-12-31 hardware-stage decision:** The software testing session is complete. The earlier Clu Clu Land build will remain a preserved software reference rather than an intermediate hardware burn. The next milestone is programming and independently verifying the existing Tetris FF/FF candidate, starting physical runtime validation with SMB bank 0. [P0 hardware-stage decision](docs/hardware/reversible-modernization.md#2026-12-31---p0-hardware-stage-decision). Physical programming and cabinet operation remain pending.
 
+**2026-12-31 physical programming:** All six preferred 27C256 images were programmed and independently read back, with 6/6 SHA-256 matches (192 KiB covering 24 bank slices). See the [physical programming record](docs/hardware/eprom-programming-notes.md#2026-12-31---p0-replacement-eprom-programming-and-physical-readback). The next milestone is building and validating the no-cut P1 power and A/V breakout to bypass the original PSU and CRT; socket-adapter installation and cabinet runtime testing remain pending.
+
 ## Prior Nintendo machines
 
 This project is the first Nintendo arcade restoration I am documenting as a preservation-oriented workflow. The earlier machines below were owned, repaired, restored, or maintained before I kept formal preservation notes, so their details are reconstructed from memory and surviving machine context.
