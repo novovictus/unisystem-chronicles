@@ -51,7 +51,9 @@ The `RP2C04-0004` PPU will remain installed. No reliable expendable drop-in repl
 
 Following the original EPROM preservation work, I am exploring a self-funded, open engineering project to modernize the cabinet's power, display, audio and diagnostic interfaces without cutting its existing wiring or altering the original Nintendo hardware. A secondary research objective is selectable game banks using the extra address lines on individual 27C256 replacement EPROMs in the original motherboard sockets, potentially supporting four games per side and eight across both halves of the board.
 
-The modernization and bank-selection architecture is proposed, not yet validated. See the [initial design intent and development plan](docs/hardware/reversible-modernization.md). Community collaboration and reproducible documentation are the goals, rather than a competing commercial multigame product.
+The modernization and bank-selection hardware architecture remains proposed, not yet validated. See the [initial design intent and development plan](docs/hardware/reversible-modernization.md). Community collaboration and reproducible documentation are the goals, rather than a competing commercial multigame product.
+
+**2026-12-30 P0 progress:** The first four-game, six-EPROM reference build passed software smoke tests, including independent verification of all 24 bank slices and simulated readback corruption detection. See [P0 image generation and software validation](docs/hardware/reversible-modernization.md#2026-12-30---p0-multibank-image-generation-and-software-smoke-test). Physical programming and cabinet testing remain pending.
 
 ## Prior Nintendo machines
 
