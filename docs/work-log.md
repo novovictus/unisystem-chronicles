@@ -1,5 +1,13 @@
 # Restoration Work Log
 
+## 2026-12-30 - P0 multibank ROM image software validation
+
+A reproducible four-game reference build was generated for the installed RP2C04-0004 PPU and SUB-side six-socket layout. The bank order is the verified original VS. Super Mario Bros. dump, VS. Ice Climber, VS. Excitebike (Japan) and VS. Clu Clu Land. Tetris is deferred until after the six-ROM hardware configuration has been validated.
+
+The software smoke tests passed without script changes. Six 32768-byte images and all 24 individual bank slices were independently verified against the source ROMs; simulated full-device readback passed, and an intentional corruption was correctly detected at the affected socket and bank. Reference images and hash manifests have been retained.
+
+See [P0 image generation and software validation](hardware/reversible-modernization.md#2026-12-30---p0-multibank-image-generation-and-software-smoke-test). Physical programming, readback and hardware tests remain pending.
+
 ## 2026-12-28 - Reversible modernization and native ROM-socket bank-selection concept
 
 The restoration scope has expanded to investigation of a removable, no-cut external cabinet interface for ATX power, LCD video conversion, audio, diagnostics and control routing using commonly available components. The initial prototype is intended to use an edge-connector harness, accessible terminals and a removable mounting panel. A right-angle cage-mounted integrated PCB is a possible later revision.
