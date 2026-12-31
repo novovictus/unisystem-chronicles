@@ -266,3 +266,13 @@ The final validation includes 82 completed MAME cases, 786 successful emulated s
 ### Physical P0 remains pending
 
 The software result supports retaining the original two-bit architecture. It is not a physical cabinet PASS. Actual EPROM programming with the correct device profile, independent readback, socket-adapter continuity/isolation, defined address levels, power-off bank changes, verified power and grounding, DIP-bank numbering/polarity and functional cabinet boot/control tests are still required. The emulator's soft reset and memory projection do not validate electrical contention, reset/power sequencing, timing, floating buses, installed FF-filled chip behavior or undocumented hardware paths. The original SMB backup and earlier six-ROM images remain available as independent controls for the staged hardware validation sequence.
+
+## 2026-12-31 - P0 hardware-stage decision
+
+Software experimentation is complete for the current session. An independent [Side Quest 01 architectural compatibility survey](side-quest-01-architectural-compatibility.md) tested 33 additional game sets without modifying the preferred P0 images. Its findings are separate from the prototype and do not require changes to the validated two-bit architecture.
+
+The decision is to skip an intermediate physical Clu Clu Land build. Retain that six-ROM reference and its manifests for comparison, but proceed directly with the six already verified Tetris Variant A (FF/FF) programming images listed above. Bank 0 contains the verified original SMB data and serves as the initial runtime control within this build; banks 1-3 are alternate Ice Climber, Japan Excitebike and Tetris. No separate Clu Clu Land burn is required.
+
+Next work: confirm the six candidate images against their recorded SHA-256 hashes; program the replacement EPROMs using the verified device profile, then independently dump and verify all six physical devices and 24 bank slices. Confirm the removable socket interface, defined A13/A14 levels and required electrical isolation, verified power and grounding, and actual DIP numbering/polarity before cabinet startup. Begin with bank 0 and select/test the remaining banks with power off between selections. Record actual hardware behavior; do not treat a software PASS as an electrical PASS. Original chips, PPU and earlier software artifacts remain preserved.
+
+This is the selected next hardware workflow, not a record of completed programming or cabinet operation.
