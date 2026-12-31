@@ -33,6 +33,10 @@ For Nintendo VS. System hardware, the PPU is typically a separate 40-pin Ricoh c
 
 The active burn/test batch is `iceclimb`, `excitebkj`, and `vstetris`. `vsmahjng` remains a documented edge case rather than a current-cabinet recommendation.
 
+## P0 multibank test batch, 2026-12-30
+
+The current P0 reference build supersedes the June 10 burn/test batch for the first bank-selection experiment. It uses `suprmrio`, `iceclimb`, `excitebkj` and `cluclu`, all native six-ROM sets for `RP2C04-0004`. `vstetris` remains a later four-ROM compatibility test rather than an active P0 selection. The software build passed; physical compatibility and title-specific DIP settings still require validation. See the [P0 software smoke-test results](reversible-modernization.md#2026-12-30---p0-multibank-image-generation-and-software-smoke-test).
+
 ## Platform caveats from external references
 
 - A UniSystem is expected to run one game path at a time.
