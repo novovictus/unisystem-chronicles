@@ -1,5 +1,11 @@
 # Restoration Work Log
 
+## 2026-12-31 - Side Quest 01 completed; physical P0 candidate selected
+
+An independent architectural compatibility survey evaluated 33 additional VS sets with stock MAME 0.276: 91 completed runs, 34 native audits and 2,366 emulator screenshots. Sixteen sets were playable within the bounded test, two light-gun titles reached selection prompts, two RC2C05 sets failed initialization and thirteen additional mapper/special hardware sets exhibited dynamic bank changes before the first coin. Slalom's logical low CHR placement worked with FF, zero and mirror upper fills; literal high-half placement corrupted graphics. Full results, limitations and preservation details are in [Side Quest 01](hardware/side-quest-01-architectural-compatibility.md).
+
+The software testing session is complete. The Clu Clu Land reference is retained but will not be burned as an intermediate hardware test. Proceed directly to programming the existing preferred six-image SMB / alternate Ice Climber / Excitebike Japan / Tetris FF/FF build, followed by independent physical dumps and hash verification. SMB bank 0 is the initial runtime control. Physical programming, electrical checks and cabinet operation remain pending. See [P0 hardware-stage decision](hardware/reversible-modernization.md#2026-12-31---p0-hardware-stage-decision).
+
 ## 2026-12-30 - Final P0 Tetris candidate and complete palette validation
 
 The extended compatibility experiments and final four-game MAME validation passed the intended P0 architecture using a fixed RP2C04-0004, logical DIP `0xD0`, two common bank bits and standard controls. The new preferred bank order is `suprmrio`, `iceclimba`, `excitebkj`, `vstetris` (FF-filled 6D and 8A bank-3 slices). All six Tetris population variants passed the controlled tests; the original builder's FF/FF output was selected. All 18 bank-0 through bank-2 slices remain identical to the earlier preferred reference, and all 24 slices and six full image hashes passed independent verification.
