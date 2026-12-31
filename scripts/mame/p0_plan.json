@@ -1,0 +1,79 @@
+{
+  "image_size": 32768,
+  "bank_size": 8192,
+  "ppu": "RP2C04-0004",
+  "images": {
+    "6A": "a6774171d553904b9ceef66b597764758357378f2c3f8a2e511a002257814e63",
+    "6B": "5227c7d414aeae23714bd0a013c4eb1d5990b9b5a6d05e43b3e0f399f3835458",
+    "6C": "ef22b58de9e6e0dbb8b58400b2b4c994dad629d54bfc7d1d75e3fbae818772d8",
+    "6D": "53eba382764707b6be57eff78c5215e719f7dcec41a1431f144acb48587e3a69",
+    "8A": "2b860263d5d4b7ae402b84d675dfc10de16d4b45a217be2c7e206b30ad84de65",
+    "8B": "3f5d063f8c8ae060856f85fb415f8201152089ed05e121e6788bc85bb8432e18"
+  },
+  "banks": [
+    {
+      "bank": 0,
+      "set": "suprmrio",
+      "title": "Vs. Super Mario Bros. (Set E Rev 4; verified original dump copy)",
+      "parts": {
+        "6D": "08162a7c987f1939d09bebdb676f596c86abf465",
+        "6C": "de4494e4dd52f7f7b04cf1d9019fd89fb90eaca9",
+        "6B": "8563ceaca664cf4495ef1020c07179ca7e4af9f3",
+        "6A": "f17db88ce0c9bf1ed88dc16b9650f11d10835cec",
+        "8B": "22ab61589742cfa4cc6856f7205d7b4b8310bc4d",
+        "8A": "69ecf7a3cc8bf719c1581ec7c0d68798817d416f"
+      }
+    },
+    {
+      "bank": 1,
+      "set": "iceclimba",
+      "title": "Vs. Ice Climber (set IC4-4 ?)",
+      "parts": {
+        "6D": "900f1efe5e8005ee8cdccbf5039914dfe466aa3d",
+        "6C": "04708a9e429cbddab6988ff7b3ec5aa0109f6228",
+        "6B": "bed673211f2251d4112ea41c4a1f917fee32d93c",
+        "6A": "7d7b34894caab41ac51ca9c89d09e72053798784",
+        "8B": "4cf94d711cdb5715d14f1ab3cadec245e0adfb1e",
+        "8A": "676e0ab574dec08df562c6f278e8a9cc7c8afa41"
+      }
+    },
+    {
+      "bank": 2,
+      "set": "excitebkj",
+      "title": "Vs. Excitebike (set EB4-4 A)",
+      "parts": {
+        "6D": "f3313700955498800a3d59c523ba2a4e0cf443bc",
+        "6C": "a8b3e8deb1e625d764aaffe86a513bc7ede51a46",
+        "6B": "ef0f44d98464b7dab7c51be4379242f7a4e4fcdd",
+        "6A": "6ce2f395b3f407671a87c6e1133ab63a637022f2",
+        "8B": "7ebd0dac976abe8636f4f75a3b2a473d7a54934d",
+        "8A": "c14706e6a5524f81e79c101e32deef9f3d60de3f"
+      }
+    },
+    {
+      "bank": 3,
+      "set": "cluclu",
+      "title": "Vs. Clu Clu Land",
+      "parts": {
+        "6D": "47d847632145d8160d006f014f9e0a7483783d0e",
+        "6C": "03827b31d47d2a8a132bf9944fee724c6c1c6d2e",
+        "6B": "a68e8a97899e850884cb9484fe539b86c419f10f",
+        "6A": "8e53de132db2e1299bd8f2329758f3ccb096584a",
+        "8B": "2569d59fd880cfc2eb4638294d1429ba749f5dcb",
+        "8A": "33d9e6d2a3233ee311c2cef2d0a425ded2cf3b0f"
+      }
+    }
+  ],
+  "regions": {
+    "prg": [
+      "6D",
+      "6C",
+      "6B",
+      "6A"
+    ],
+    "gfx1": [
+      "8B",
+      "8A"
+    ]
+  }
+}
