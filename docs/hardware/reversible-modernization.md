@@ -110,3 +110,27 @@ I have not located a documented implementation matching the proposed six individ
 6. Integrate only validated modules into the removable mounting assembly; consider an integrated PCB after the prototype and community feedback establish the requirements.
 
 Publication and collaboration can begin with the independent concept and measured results. PCB layout, firmware, a final BOM, licensing and any distribution of assembled hardware remain future decisions.
+
+## 2026-12-30 - P0 multibank image generation and software smoke test
+
+The first four-game reference build has been generated for the original SUB-side `RP2C04-0004` configuration. VS. Tetris was deferred to a later experiment because it uses four rather than six ROMs; using only native six-ROM sets removes missing-socket padding and associated uncertainty from the initial hardware test.
+
+| Bank | A14 (pin 27) | A13 (pin 26) | Game / set |
+| --- | --- | --- | --- |
+| 0 | 0 | 0 | VS. Super Mario Bros. (Set E Rev 4, `suprmrio`) |
+| 1 | 0 | 1 | VS. Ice Climber (`iceclimb`) |
+| 2 | 1 | 0 | VS. Excitebike, Japan (`excitebkj`) |
+| 3 | 1 | 1 | VS. Clu Clu Land (`cluclu`) |
+
+For reproducibility, a separate MAME-named `suprmrio.zip` was created from the six verified original cabinet dumps. All six members match the original preservation SHA-256 hashes and the MAME Set E Rev 4 reference SHA-1 and CRC32 values. The original backup remains unchanged.
+
+A PowerShell ROM-bank builder was developed to select compatible sets, verify the original 8192-byte members and concatenate corresponding socket-specific data into six 32768-byte programming images, one for each of 6A-6D and 8A-8B. It records the bank plan, input and output hashes, and supports post-programming readback verification.
+
+Software smoke tests passed using PowerShell 7.6.10:
+
+- Parser, synthetic self-test, catalogue and build completed successfully without script corrections.
+- All six output images were exactly 32768 bytes; all 24 bank slices independently matched their source ROMs and documented MAME identities.
+- Simulated readback verification passed for all six images. An intentional one-byte corruption in 6C, bank 2 was correctly detected and returned a failure exit code.
+- The six archived outputs were retrieved and verified byte-for-byte against the generated images. The reference build, manifests and test logs are retained.
+
+Physical replacement EPROM programming, full-device readback, adapter continuity and isolation, defined A13/A14 selection, power validation and cabinet boot testing remain pending. Software validation establishes image integrity, not electrical compatibility or successful operation of the bank selector.
