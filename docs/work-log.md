@@ -1,12 +1,18 @@
 # Restoration Work Log
 
+## 2026-12-30 - Final P0 Tetris candidate and complete palette validation
+
+The extended compatibility experiments and final four-game MAME validation passed the intended P0 architecture using a fixed RP2C04-0004, logical DIP `0xD0`, two common bank bits and standard controls. The new preferred bank order is `suprmrio`, `iceclimba`, `excitebkj`, `vstetris` (FF-filled 6D and 8A bank-3 slices). All six Tetris population variants passed the controlled tests; the original builder's FF/FF output was selected. All 18 bank-0 through bank-2 slices remain identical to the earlier preferred reference, and all 24 slices and six full image hashes passed independent verification.
+
+The extended active tests demonstrated Mario's run-speed difference, Ice Climber's hammer animation and block break, Excitebike Challenge 1 completed in 50.46 seconds, and Tetris progression to 58 lines, level 6, score 11,006 using ordinary input. The seven-game/eight-DIP sweep yielded 56/56 playable cases, 36 with correct palettes. Across the final run: 82 completed MAME cases, 786 successful emulated slice readbacks, 3,141 screenshots and a 31-page illustrated report. All evidence and programming files were retained separately. Remaining inconclusive control details and electrical risks are recorded in the [final P0 results](hardware/reversible-modernization.md#2026-12-30---final-p0-tetris-candidate-and-emulation-validation); the [full palette matrix and DIP mapping](hardware/vs-rom-ppu-compatibility.md#2026-12-30---completed-fixed-ppu-palette-matrix) are documented separately. The earlier builds and original dumps are unchanged. No actual chip programming, cabinet startup or adapter validation has occurred.
+
 ## 2026-12-30 - Emulated P0 bank selection and alternate Ice Climber
 
 The first reference build booted all four games under matched MAME drivers, but the shared SMB instance produced a blank Ice Climber B-1 display despite correct ROM region readbacks. A focused input-bit diagnostic restored the display. Rather than add control circuitry, a separate build with `iceclimba` was generated and independently validated; only four bank-1 PRG slices changed, with both CHR images unchanged.
 
 The alternate build passed the logical engineering objective under stock MAME 0.276: all four games booted in both bank-switch directions at 600 and 1800 frames, entered active gameplay using ordinary controls and remained playable after switching away and back. 306 emulated slice readbacks passed across 23 cases; 540 screenshots and 924 input transitions were captured. Some individual control effects remain inconclusive, so the exhaustive test is a partial pass. No cabinet power-up, physical programming or hardware verification was performed.
 
-The alternate build is the preferred P0 candidate. A separate extended compatibility study is in progress for Tetris, Battle City and Star Luster (DIP palette selection and Tetris missing-ROM padding/mirroring), without changing the preferred build. See [emulation results and next experiments](hardware/reversible-modernization.md#2026-12-30---mame-logical-bank-selection-validation).
+At this milestone the alternate build became the preferred P0 reference candidate. A separate extended compatibility study was started for Tetris, Battle City and Star Luster (DIP palette selection and Tetris missing-ROM padding/mirroring), without changing the preferred build. See [emulation results and next experiments](hardware/reversible-modernization.md#2026-12-30---mame-logical-bank-selection-validation).
 
 ## 2026-12-30 - P0 multibank ROM image software validation
 
