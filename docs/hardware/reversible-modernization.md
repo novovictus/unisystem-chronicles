@@ -156,6 +156,8 @@ The original software build and diagnostic results have been retained as a usefu
 
 ### Alternate Ice Climber build: preferred P0 candidate
 
+Historical reference: this was the preferred candidate at this stage. It is retained independently and superseded by the Tetris build described below.
+
 The alternate Ice Climber set `iceclimba` (IC4-4 ?, distinct from B-1) uses the ordinary input definition in the same MAME driver. The unmodified PowerShell builder was rerun with bank 1 explicitly changed to that set. The original P0 build remains independently preserved.
 
 | Bank | A14 | A13 | Set | Per-device offset |
@@ -195,8 +197,72 @@ Verified SHA-256 references for the alternate 32768-byte images:
 
 ### Extended compatibility experiment (in progress)
 
+Historical experiment plan, subsequently completed; see the results below.
+
 The successful four-game reference creates a control group for deliberately testing edge cases in software before designing additional hardware. A separate experimental build is planned with `suprmrio` (bank 0), `vstetris` (bank 1), `btlecity` (bank 2) and `starlstr` (bank 3). These three additional games use the normal VS driver but support multiple PPUs through their game-specific DIP configuration. See [alternate PPU and missing-ROM research](vs-rom-ppu-compatibility.md#2026-12-30---extended-compatibility-research).
 
 The test holds the emulated PPU fixed at RP2C04-0004, compares native-driver references with fixed-DIP and separately labeled bank-dependent DIP diagnostics, and investigates Tetris's two absent socket positions through independent 0x00/0xFF padding and CHR mirroring variants. Additional six-ROM mismatched-palette titles may be used to distinguish color errors from boot or gameplay failures. Mapper-dependent and DualSystem titles remain separate architectural research.
 
 No extended experiment results are asserted yet. The preferred four-game alternate build is unchanged; no physical replacement EPROM programming or cabinet hardware validation has occurred.
+
+## 2026-12-30 - Final P0 Tetris candidate and emulation validation
+
+**PASS for the intended P0 architecture under emulation.** The preferred software candidate now consists of SMB, alternate Ice Climber, Japan Excitebike and Tetris, with one fixed RP2C04-0004 PPU, one fixed logical DIP value of `0xD0`, six 27C256 images and the two common A13/A14 bank-selection signals. No bank-dependent palette, protection or control overrides were necessary. This supersedes the Clu Clu Land reference as the preferred candidate; both earlier builds and their evidence remain preserved.
+
+| Bank | A14 (pin 27) | A13 (pin 26) | Set | Per-device offset |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | `suprmrio` (Set E Rev 4) | `0x0000` |
+| 1 | 0 | 1 | `iceclimba` (alternate IC4-4 ?) | `0x2000` |
+| 2 | 1 | 0 | `excitebkj` (Japan) | `0x4000` |
+| 3 | 1 | 1 | `vstetris` (Variant A: FF/FF) | `0x6000` |
+
+### Tetris missing-ROM population experiment
+
+The native four-ROM set populates 6A, 6B, 6C and 8B. The expanded six-device layout requires a decision for 6D (PRG at `$8000-$9FFF`) and 8A (upper 8 KiB CHR). Six independently assembled variants were evaluated at fixed RP2C04-0004 / `0xD0`.
+
+| Variant | 6D | 8A | Emulation result |
+| --- | --- | --- | --- |
+| A | FF | FF | PASS; selected |
+| B | 00 | 00 | PASS |
+| C | FF | Mirror 8B | PASS |
+| D | 00 | Mirror 8B | PASS |
+| E | 00 | FF | PASS |
+| F | FF | 00 | PASS |
+
+All variants booted, displayed native-consistent colors, accepted controls and progressed in the controlled gameplay test. All 22 sampled RGB frame hashes matched across the six variants. Read-only traces for native Tetris, A and C logged no reads in `$8000-$9FFF`, 3,582 writes to `$4016` with bit 2 low, none with it high, and only CHR bank entry 0 during the traced paths.
+
+The native MAME Tetris CHR region is 8 KiB; its bank selection wraps to the first bank. The shared six-ROM SMB model exposes 16 KiB and would instead select the second half if bit 2 were asserted. Mirroring 8B into 8A would reproduce the native wrap in that model, but no tested path required it. Variant A is selected because the unmodified builder already generates FF padding with `-AllowPartial`, the variants were indistinguishable under the tested conditions, and the extended Tetris run directly demonstrated progression through 58 cleared lines. Variant C remains a separately tested alternative if later evidence establishes a need for mirroring. None of these data choices is electrically equivalent to an unpopulated socket.
+
+### Final image generation and integrity
+
+The original PowerShell builder (7.6.10, SHA-256 `1e12eb636d6eec7ad5c991219174bb7c2f265513ba1f655df6356f22a1933ee4`) passed parser, SelfTest, Catalog and Build without modification. All six images are 32768 bytes. All 18 slices in banks 0-2 are unchanged relative to the alternate Ice Climber reference; the six bank-3 slices match the prior extended Tetris Variant A build. Of the 24 slices, 22 are historical ROM data and two are explicitly synthetic FF padding. Source integrity, MAME XML identity checks and native audits passed. The simulated readback passed 6/6 devices. A disposable one-byte corruption at 6C offset `0x6123` was correctly identified in bank 3 with exit code 1.
+
+| Socket | SHA-256 (preferred 32768-byte images) |
+| --- | --- |
+| 6A | `c1cee0307fd70d8334da112f39375c18fc011a10a0b1d8b065d94da3038de9dd` |
+| 6B | `47bd803bbcf7f0ca771e9dccd1239396e9a1401267a6c5c73f1c1eda4758c441` |
+| 6C | `9cac7921341c7ea776a7bf645ffaf0712d6719d67ca6091024cbe5ea4a7b61a4` |
+| 6D | `284a2cbaa7909a724253183df504e37cd2b82fbd0daafa6630483f5247eb9457` |
+| 8A | `a6eb2aefc342c5d2bd12eb7ad9346125a1d8a26096e1925c314949a514556912` |
+| 8B | `a99d54f4c98e718d31f66ff5950c3fbb1ccc808a371677b0fe3f5edd156e6572` |
+
+### Fixed PPU, DIP and gameplay validation
+
+Stock MAME 0.276 shared-instance tests held the RP2C04-0004 palette constant. Forward (0,1,2,3,0) and reverse (0,3,2,1,0) cycles at 600 and 1800 frames were executed at fixed logical DIPs `0x10`, `0xD0` and `0xF0` (12 five-selection cycles, 360 slice readbacks). All 60 selections produced recognizable title/attract screens; only `0xD0` produced correct colors in all four games. An extended shared-instance `0xD0` sequence (0,1,2,3,0,3,2,1,0) at 2400 frames per selection successfully returned to active gameplay in each bank, with 54/54 slice readbacks. No per-bank DIP changes or special B-1 controller bits were asserted.
+
+| Game | Demonstrated with ordinary controls | Remaining scope limits |
+| --- | --- | --- |
+| SMB | Movement, jumping, scrolling and running faster than walking from identical initial frames (18 pixels more scroll after 60 frames with B) | Full World 1-1 completion not tested |
+| Ice Climber (alternate) | Movement, jump, hammer animation, block debris/removal and upward progression | Separate enemy-hit attribution and full stage completion inconclusive |
+| Excitebike (Japan) | Lane changes, acceleration, turbo, ramps and completed Challenge 1 in 50.46 seconds, score 2995 | Independent airborne pitch effect not isolated |
+| Tetris | Movement, both rotations, soft drop, piece locking and line clearing; 58 lines, level 6, score 11,006 at frame 15000 | Remaining levels and other game paths not exhaustively tested |
+
+The extended Tetris controller used only displayed screen pixels to choose placements, emitting ordinary joystick and button inputs. It did not inspect or modify game memory or alter ROM, PPU or DIP behavior. Player labels differ between stock SMB and other native drivers; the fixed shared test exercised the same physical-equivalent controller ports without bank-specific remapping. Two-player behavior has not been established.
+
+The broader palette sweep completed all 56 combinations of seven games and eight fixed whole-DIP values, with all cases booting, reaching attract mode and entering gameplay; 36/56 matched native-reference title RGB hashes. No unexpected boot failures or corrupt graphics were observed. The [complete palette matrix, selector mappings and shared gameplay DIP implications](vs-rom-ppu-compatibility.md#2026-12-30---completed-fixed-ppu-palette-matrix) are retained separately as a compatibility reference.
+
+The final validation includes 82 completed MAME cases, 786 successful emulated slice readbacks, 276 successful exact DIP readbacks, 3,141 real emulator screenshots, 5,967 logged ordinary input transitions, a 31-page illustrated report, and raw logs, manifests, machine-readable compatibility/control matrices and reproduction scripts. The recommended programming images and evidence were retained separately and verified after upload/download; original archives and earlier builds are unchanged.
+
+### Physical P0 remains pending
+
+The software result supports retaining the original two-bit architecture. It is not a physical cabinet PASS. Actual EPROM programming with the correct device profile, independent readback, socket-adapter continuity/isolation, defined address levels, power-off bank changes, verified power and grounding, DIP-bank numbering/polarity and functional cabinet boot/control tests are still required. The emulator's soft reset and memory projection do not validate electrical contention, reset/power sequencing, timing, floating buses, installed FF-filled chip behavior or undocumented hardware paths. The original SMB backup and earlier six-ROM images remain available as independent controls for the staged hardware validation sequence.
