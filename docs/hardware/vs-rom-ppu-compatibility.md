@@ -24,6 +24,8 @@ For Nintendo VS. System hardware, the PPU is typically a separate 40-pin Ricoh c
 
 ## Current EPROM test batch, 2026-06-10
 
+Historical pre-emulation assessment. The switch interpretation and candidate priority below are preserved as recorded at the time, not current hardware instructions; see the completed palette matrix and preferred configuration at the end of this document.
+
 | ZIP / set | Title/path | PPU relationship | DIP requirement | Expected result | Test priority |
 | --- | --- | --- | --- | --- | --- |
 | `iceclimb.zip` / `iceclimb` | VS. Ice Climber | Direct `RP2C04-0004` match | Use ordinary gameplay and coinage defaults. MAME records SW1:1-3 as coinage, SW1:4-5 as lives, SW1:6 as difficulty, SW1:7 as bear timer, and SW1:8 as unused. | Expected clean color path if ROM placement, EPROM type, and DIP settings are correct. | High, burn/test first |
@@ -34,6 +36,8 @@ For Nintendo VS. System hardware, the PPU is typically a separate 40-pin Ricoh c
 The active burn/test batch is `iceclimb`, `excitebkj`, and `vstetris`. `vsmahjng` remains a documented edge case rather than a current-cabinet recommendation.
 
 ## P0 multibank test batch, 2026-12-30
+
+Historical first reference build; superseded by the subsequent alternate Ice Climber and Tetris results below.
 
 The current P0 reference build supersedes the June 10 burn/test batch for the first bank-selection experiment. It uses `suprmrio`, `iceclimb`, `excitebkj` and `cluclu`, all native six-ROM sets for `RP2C04-0004`. `vstetris` remains a later four-ROM compatibility test rather than an active P0 selection. The software build passed; physical compatibility and title-specific DIP settings still require validation. See the [P0 software smoke-test results](reversible-modernization.md#2026-12-30---p0-multibank-image-generation-and-software-smoke-test).
 
@@ -51,6 +55,8 @@ The original reference build used `iceclimb` (IC4-4 B-1). Although the PPU and s
 
 ## 2026-12-30 - Extended compatibility research
 
+Historical test plan; the completed seven-game palette sweep and Tetris population results are documented below and in the modernization notes.
+
 The MAME 0.276 driver documents three additional normal VS machine configurations with alternate PPU selection via DIP switches. Native PPU refers to the palette used by the stock driver, not the sole supported PPU.
 
 | MAME set | Native PPU | ROM count | PPU DIP mask | Logical selection for RP2C04-0004 |
@@ -64,3 +70,50 @@ These are logical values read by the games, not confirmed physical DIP ON/OFF or
 Tetris uses 6C, 6B and 6A for PRG and 8B for CHR; 6D and 8A are absent in its native configuration. Its native driver exposes 8 KiB of CHR, whereas the six-ROM SMB driver exposes 16 KiB. In MAME, the normal CHR selection wraps to the available CHR region. The exploratory two-by-three factorial test will fill the absent 6D bank with 0x00 or 0xFF, and the absent 8A bank with 0x00, 0xFF or an exact mirror of 8B. This distinguishes padding effects from CHR mirroring without claiming that driven EPROM contents reproduce an electrically unpopulated socket.
 
 Other possible experiments include normal six-ROM sets with a deliberately mismatched PPU (Stroke & Match Golf, Ladies Golf, Mach Rider, Soccer and Pinball), to distinguish wrong colors from functional incompatibility. Five-ROM, special-control, protection, mapper and dual-system configurations require separate treatment. All are pending experiments, not established compatibility results.
+
+## 2026-12-30 - Completed fixed PPU palette matrix
+
+MAME 0.276 emulation held the PPU fixed at RP2C04-0004 and lower five DIP bits at `0x10`. All eight permutations of mask `0xE0` were tested for seven titles, using independently audited native-driver references. Each case included title/attract capture and active gameplay after reset. Correct color required the native-reference title RGB hash to match, with visual review of title, attract and gameplay imagery.
+
+| Title / MAME set | 0x10 | 0x30 | 0x50 | 0x70 | 0x90 | 0xB0 | 0xD0 | 0xF0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| VS. Super Mario Bros. (`suprmrio`) | Correct | Correct | Correct | Correct | Correct | Correct | Correct | Correct |
+| VS. Ice Climber alternate (`iceclimba`) | Correct | Correct | Correct | Correct | Correct | Correct | Correct | Correct |
+| VS. Excitebike Japan (`excitebkj`) | Correct | Correct | Correct | Correct | Correct | Correct | Correct | Correct |
+| VS. Tetris (`vstetris`) | Wrong | Wrong | Wrong | Wrong | Wrong | Wrong | Correct | Wrong |
+| VS. Battle City (`btlecity`) | Wrong | Wrong | Wrong | Wrong | Wrong | Wrong | Correct | Correct |
+| VS. Star Luster (`starlstr`) | Wrong | Wrong | Wrong | Wrong | Wrong | Wrong | Wrong | Correct |
+| VS. Clu Clu Land (`cluclu`) | Correct | Correct | Correct | Correct | Correct | Correct | Correct | Correct |
+
+All 56 cases booted and entered attract mode and gameplay. 36 had correct palettes; 20 displayed wrong colors but remained functional. No graphics corruption or unexpected boot failure was observed. This demonstrates compatibility for the tested execution paths, not all game controls or hardware behavior (Star Luster firing remained inconclusive).
+
+### PPU selector reference
+
+These are the documented logical **selector field** values, not whole DIP bytes or physical switch positions. The lower gameplay bits are kept separate. The results above reflect a fixed 0004 PPU, not an empirical sweep of every physical PPU type.
+
+| PPU | Tetris (mask 0xE0) | Battle City (mask 0xC0) | Star Luster (mask 0xE0) |
+| --- | --- | --- | --- |
+| RP2C04-0001 | `0x00` | `0x00` | `0x20` |
+| RP2C04-0002 | `0x40` | `0x40` | `0x60` |
+| RP2C04-0003 | `0x80` | `0x80` | `0xA0` |
+| RP2C04-0004 | `0xC0` | `0xC0` | `0xE0` |
+| 2C03 family | `0x20` | Not documented | `0x00` |
+
+Source: [MAME 0.276 VS driver](https://github.com/mamedev/mame/blob/mame0276/src/mame/nintendo/vsnes.cpp). Additional commented, not officially selectable, 2C03-like values were tested: Tetris selector `0x60/0xA0/0xE0` and Star Luster selector `0x40/0x80/0xC0`. Tetris whole-byte `0x30/0x70/0xB0/0xF0` produced identical wrong-color title RGB hashes on fixed 0004; Star Luster `0x10/0x50/0x90/0xD0` likewise produced identical wrong-color title RGB hashes. Battle City ignores bit 5 for palette selection (documented as unknown); adjacent pairs produced identical title RGB in the sweep. These observations distinguish measured duplicates from documented PPU menu options.
+
+### Preferred common DIP for P0
+
+`0xD0` is the only tested whole-byte setting with correct palettes for the desired SMB, alternate Ice Climber, Japan Excitebike and Tetris combination. Battle City also has correct colors at that setting; Star Luster would require a different upper selector for authentic colors. No bank-dependent DIP circuitry is needed for the four preferred games in the emulated configuration.
+
+| Game | Gameplay settings at logical `0xD0` | Differences from `0x10` / `0xF0` |
+| --- | --- | --- |
+| SMB | 1 coin/credit; 3 lives; bonus at 200 coins; fast timer; 3 continue lives | `0x10`: slow timer, 4 continue lives; `0xF0`: bonus at 250 coins |
+| Ice Climber alternate | 1 coin/credit; 4 lives; easy; short bear timer; unused bit 7 set | `0x10`: long bear timer, unused bit clear; `0xF0`: hard |
+| Excitebike Japan | 1 coin/credit; bonus every 100k; first-half easy, second-half hard; unknown bit 7 set | `0x10`: both easy; `0xF0`: both hard |
+| Tetris | Easy; unknown bit 4 set; bits 0/1 clear; PPU selector `0xC0` | `0x10`: selects 0001; `0xF0`: undocumented 2C03-like wrong colors |
+
+Ordinary coin/start worked for all four; no free-play selection is present at this common setting. Tetris has no documented coinage selector. A common logical DIP does not imply equivalent gameplay settings across games.
+
+**Physical DIP caution:** `0xD0 = 11010000b`. MAME's inverted location syntax (`SW1:!n`) models active-high switches, as explained by [MAME 0.276 ioport.cpp](https://github.com/mamedev/mame/blob/mame0276/src/emu/ioport.cpp). Under that model, 5, 7 and 8 would be ON, with 1, 2, 3, 4 and 6 OFF. The actual SUB-side DIP identification, numbering, polarity and orientation have not been verified, so these are not confirmed cabinet switch positions. This supersedes the tentative June switch interpretation above.
+
+See [final P0 candidate and emulation validation](reversible-modernization.md#2026-12-30---final-p0-tetris-candidate-and-emulation-validation) for the Tetris FF/FF population decision, full image hashes, bank-selection tests, detailed controls and physical limitations. The complete illustrated report, original evidence and machine-readable results are retained separately.
