@@ -127,3 +127,22 @@ The independent [Side Quest 01 results](side-quest-01-architectural-compatibilit
 Side Quests 02 and 02B tested the same seven native VS sets in a fixed `smgolf` RP2C04-0002 emulated host, with Tetris or From Below VS beta 0.10.0 as the eighth bank. Battle City and Star Luster have correct colors together at `0x60/0x64`; Tetris requires `0x40/0x44` for correct colors, which breaks Star Luster's palette. From Below instead supplies a common all-eight correct-palette intersection exactly at `0x64-0x67`, but all four settings measurably silence both its music and effects. Its correct-palette, fully enabled audio setting `0x04` does not satisfy the other seven-game lineup. These are logical DIP bytes, not verified physical switch positions.
 
 See the [complete eight-bank results, source integrity and DIP field masks](reversible-modernization.md#2027-01-01---side-quests-02-and-02b-27c512-eight-bank-feasibility). The installed RP2C04-0004 P0 remains unchanged. No physical 0002 configuration has been tested.
+
+## 2027-01-01 - 2C03-family NES conversion compatibility
+
+Side Quests 03 and 03B investigated a separate eight-bank NES conversion using the six-ROM VS motherboard layout, original RP2A03, a fixed 2C03-family RGB palette, logical DIP `0x00` and modeled NES Start/Select inputs. The four RP2C04 variants produced incorrect NES colors. The eight classics below were playable with ordinary modeled controls and working audio under the nominal 1,200 ms watchdog; the 25-minute-per-title endurance supplement remains pending.
+
+| Title | Preferred nametable behavior | Watchdog result at 1,200 ms |
+| --- | --- | --- |
+| Donkey Kong | Stock four-screen | Pass, bounded run |
+| Donkey Kong Jr. | Stock four-screen | Pass, bounded run |
+| Donkey Kong 3 | Stock four-screen | Pass, bounded run |
+| Mario Bros. | Stock four-screen | Pass, simultaneous two-player demonstrated |
+| Popeye | Stock four-screen | Pass, bounded run |
+| Kung Fu | Stock four-screen | Pass, bounded run |
+| Dig Dug II | Stock four-screen | Pass, bounded run |
+| Lode Runner | Stock four-screen | Pass, longest observed polling gap 748.622 ms |
+
+Dig Dug and Devil World are additional candidates with horizontal-mirroring dependencies; retain stock four-screen for the eight preferred classics. Both Thwaite builds and Micro Mages played at the nominal watchdog timeout, but Micro Mages rendering benefited from horizontal mirroring and the homebrew mapper/hardware requirements remain separate from a stock-board claim. LAN Master did not service the modeled watchdog and is excluded from the intact-watchdog lineup. Japanese Devil World revisions behaved identically in the tested conditions; the European revision introduces PAL timing differences.
+
+See [Side Quests 03/03B hardware fidelity results](reversible-modernization.md#2027-01-01---side-quests-03-and-03b-nes-conversion-and-hardware-fidelity) for the P2 mapping, watchdog polling gaps, reset sequence, evidence and physical requirements. These are conditional emulation results, not a replacement for the installed RP2C04-0004 P0 configuration or a recommendation to change its logical DIP `0xD0`.
