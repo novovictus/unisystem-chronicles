@@ -358,3 +358,82 @@ The 27C512 is not interchangeable with the 27C256 socket middleware as wired: th
 This research is complete at the logical architecture level. No 27C512 devices or PPU hardware were programmed or tested, no new physical purchase or implementation is required for P0, and the existing physically readback-verified 27C256 images and planned P1 breakout are unchanged.
 
 References: [MAME 0.276 VS driver](https://github.com/mamedev/mame/blob/mame0276/src/mame/nintendo/vsnes.cpp); [From Below VS corrected beta](https://mhughson.itch.io/from-below/devlog/212810/vs-system-beta-0100-critical-fix); [developer's VS porting notes](https://www.matthughson.com/2021/02/18/converting-an-nes-game-to-a-vs-system-game/); [TI TMS27C256 datasheet](https://deramp.com/downloads/mfe_archive/050-Component%20Specifications/Texas%20Instruments/Memory%20Components/TI%20TMS27C256.pdf); [ST M27C512 datasheet](https://www.mantech.co.za/Datasheets/Products/M27C512_ST.pdf). Private source ROMs, programming artifacts and evidence are retained separately.
+
+## 2027-01-01 - Side Quests 03 and 03B: NES conversion and hardware fidelity
+
+This is a separate feasibility study of NES-to-VS ROM layout conversion on a fixed 2C03-family RGB PPU host. It does not replace the original RP2C04-0004 four-bank P0 or the separate RP2C04-0002 experiments. The objective is to determine whether original NES games can share the existing six-ROM motherboard architecture with minimal reversible hardware, not to reproduce an NES cartridge mapper or alter the game code. All tests here are emulation; the conditional images are not approved for physical programming.
+
+### Side Quest 03: ROM layout and shared-host feasibility
+
+The conversion study completed 160 primary classic/PPU tests and 58 homebrew MAME tests, plus independent native baselines. All 48 source slices in the six conditional 64 KiB EPROM images were verified. The 2C03-family palette was the preferred match for the NES classics; all four 2C04 variants produced incorrect NES colors.
+
+The following eight classics operated under one conditional shared host using simulated NES Start inputs: Donkey Kong, Donkey Kong Jr., Donkey Kong 3, Mario Bros., Popeye, Kung Fu, Dig Dug II and Lode Runner. All 56 directed transitions and 16 active return visits passed. The Start diagnostic modeled the fourth serial controller bit (mask `0x08` in a latched controller byte, returned through CPU D0); it was not a change to the game code. The initial result was a PARTIAL PASS because the controller interface, watchdog and nametable behavior were not yet demonstrated as stock-hardware equivalents.
+
+Dig Dug and Devil World required horizontal nametable mirroring to correct graphics; Dig Dug II did not. The two Japanese Devil World revisions behaved identically in the tested conditions, while the European revision introduces PAL timing differences. LAN Master, Thwaite and Micro Mages entered gameplay using ordinary modeled cabinet controls, subject to the additional watchdog, rendering and mapper checks below. The original files and P0 remained unchanged. The illustrated 22-page report, conditional images and full evidence were retained separately; all 39 uploaded files were independently downloaded and SHA-256 verified.
+
+### Side Quest 03B: P2 controller interface
+
+Nintendo's wiring and motherboard schematics have a documented discrepancy in the ordering of the four numbered Select inputs. The motherboard interpretation places controller Select/Start pairs on adjacent contacts; the harness labels instead list the four inputs sequentially. The numbered contacts are for the SUB/single-monitor signal group; the corresponding lettered contacts are the other side, not interchangeable parallel inputs.
+
+| P2 contact (number / opposite side) | Harness label | Motherboard label | Proposed NES function on numbered contact |
+| --- | --- | --- | --- |
+| 8 / J | Select 1 | Select 1 | NES P1 Select, third serial read of `$4016` |
+| 9 / K | Select 2 | Select 3 | NES P1 Start, fourth serial read of `$4016` |
+| 10 / L | Select 3 | Select 2 | NES P2 Select, third serial read of `$4017` |
+| 11 / M | Select 4 | Select 4 | NES P2 Start, fourth serial read of `$4017` |
+
+The schematic-supported mapping passed 274/274 observed modeled control cases, including actual simultaneous two-player Mario Bros. gameplay. The proposed interface is a passive removable P2 breakout exposing all four numbered inputs and ground (P2 1 or 18, after verifying actual orientation and continuity). After verifying input polarity, momentary switches can be used for the otherwise unexposed Start functions. No shift-register fabrication or bank-specific input circuit is indicated by these tests. Verify the exact contact-to-bit mapping, physical left/right control orientation, active-low closure behavior and existing harness routing on the MDS-01-CPU before making the final connections; do not bridge the numbered and lettered sides. The P2 connection is distinct from the 44-contact P1 power/A/V harness.
+
+### Side Quest 03B: modeled watchdog and extended gameplay
+
+On the real VS. motherboard, the secondary CPU must periodically read `$4017` to retrigger a watchdog of approximately 1.2 seconds. The documented circuit uses the 5B gate output to retrigger one half of the dual 74LS123 at 1J (pin 10); the other half produces a reset pulse affecting both CPUs and PPUs. A previous emulation host did not enforce this secondary-side behavior. The separate diagnostic counts genuine CPU-originated reads and models a timeout rather than interpreting debugger inspection or synthetic reads as watchdog service.
+
+19 completed gameplay/watchdog runs showed all eight classics playable with working audio at the nominal modeled 1,200 ms timeout. In the longer exact-watchdog runs, approximately 210-230 emulated seconds were captured per title, with zero expirations at the nominal timeout.
+
+| Title | Worst confirmed genuine `$4017` polling gap (ms) |
+| --- | ---: |
+| Donkey Kong | 17.161 |
+| Donkey Kong Jr. | 17.115 |
+| Donkey Kong 3 | 33.809 |
+| Mario Bros. | 50.099 |
+| Popeye | 17.260 |
+| Kung Fu | 25.822 |
+| Dig Dug II | 135.857 |
+| Lode Runner | 748.622 |
+
+Lode Runner reset at 500 ms but passed tests at 750, 1,000, 1,200 and 1,500 ms and with the diagnostic disabled. Its worst recorded gap leaves 451.378 ms of headroom against the nominal 1,200 ms threshold; the 750 ms result has very little margin. Real timing tolerances and longer execution paths remain unverified.
+
+Retain the original watchdog for the eight classics. LAN Master did not read `$4017` in the observed test and is excluded from the intact-watchdog configuration. A switchable timeout extension or isolated artificial retrigger source at the watchdog input could be investigated for otherwise incompatible titles, but there is no validated circuit or present justification for overriding the watchdog on the eight-classic build. Do not drive the existing push-pull logic output in parallel with a timer or hold the shared reset line inactive; preserve the existing reset generator and power-on behavior.
+
+**Endurance status:** PARTIAL PASS. The full-duration supplement (15 minutes active gameplay plus 10 minutes idle per title) is still running as of this entry. The shorter runs and polling gap figures above are completed evidence, not a claim that all eight 25-minute tests have passed.
+
+### Side Quest 03B: bank transition and reset fidelity
+
+26 completed switching runs covered all 56 directed transitions and 1,644/1,644 logical ROM readbacks. Uncontrolled live switching caused crashes and persistent SRAM changes even when a subsequent reset restored the title. A successful return to the title screen therefore does not prove that stale or corrupted RAM state is absent.
+
+For the initial physical test, change banks with power off. A later live selector must assert the verified shared reset before changing A13/A14/A15, hold reset throughout contact bounce or address skew, and release it only after the address levels stabilize. The exact reset assertion path, duration, logic polarity, power sequencing and electrical timing limits require bench validation on the actual board. Do not perform uncontrolled live switching on the physical board. The existing socket middleware isolation principle remains applicable; pin 1 is A15 on the M27C512 but VPP on the P0 27C256, and pin 26/27 and board-side connections must be verified individually. The emulator's reset/fault models are not an electrical timing or SRAM safety certification.
+
+### Side Quest 03B: mirroring, homebrew, DIP and audio
+
+- Eight fresh mirroring tests support retaining the stock four-screen configuration for the eight classics. Horizontal mirroring corrected rendering issues in Dig Dug, Devil World and Micro Mages. A software override is not proof that one physical signal can reproduce the required nametable routing; investigate external SRAM and PPU addressing separately if these titles justify a reversible interface.
+- 33 completed homebrew MAME runs: both tested Thwaite builds and Micro Mages were playable with the nominal watchdog. Micro Mages retains the rendering qualification above; mapper and other cartridge-hardware requirements must be independently checked before treating any homebrew as a stock-board programming candidate. LAN Master is excluded with the original watchdog intact.
+- 2,048/2,048 live DIP checks (eight titles × 256 logical values), 104/104 settled warm-reset tests and 19 audio cases completed. Recommend one fixed logical DIP `0x00` for the eight NES classics, not an assumed physical switch orientation. Working audio was observed for all eight under the nominal watchdog. No bank-specific DIP selection is indicated.
+
+### Minimum later-revision architecture and physical gates
+
+| Function | Engineering decision for the eight classics |
+| --- | --- |
+| CPU and palette | RP2A03 with compatible 2C03-family RGB PPU; exact physical devices and side configuration remain to be sourced/verified |
+| Program/graphics storage | Six 27C512 EPROMs, eight aligned 8 KiB banks per device; isolate and select A13/A14/A15 via reversible socket middleware |
+| Controller interface | Passive P2 wiring for Select/Start, provisional numbered-board mapping above |
+| Watchdog | Retain original, no override indicated by completed nominal-timeout testing |
+| Nametable memory | Retain original four-screen arrangement |
+| Mapper and DIP | No added mapper or bank-specific DIP circuitry indicated for the eight classics; fixed logical `0x00` |
+| Bank switching | Power off first; verified shared reset interlock for later live selection |
+| Active switching controller | Optional, only if required for safe sequencing, isolation or other measured needs |
+
+A later populated side with the eight NES classics and the existing four-bank native VS side would represent a theoretical 12-game capacity, subject to compatible CPU/PPU population, power, control/video/audio routing and inter-CPU/reset behavior. This is not a physical dual-side operating result. An eight-bank original-side upgrade, or added mirroring/watchdog controls, remains optional future research rather than a P0 dependency.
+
+The 24-page illustrated fidelity report, PDF, raw matrices, scripts and evidence archive are retained separately; all 40 non-native uploaded deliverables were independently downloaded and SHA-256 verified, and 3,993 internal evidence files checked. Overall status is PARTIAL PASS pending the endurance supplement and physical validation. No replacement NES-side EPROM programming, 2C03 PPU installation, physical P2 mapping, reset-circuit validation or cabinet startup has occurred. The priority remains validating the existing P1 power and A/V breakout, then installing and testing the already readback-verified P0 devices.
+
+References: [Nintendo VS pinout](https://mikesarcade.com/cgi-bin/spies.cgi?action=url&page=VS_System.html&type=pinout); [NESdev controller serial order](https://www.nesdev.org/wiki/NES_controller); [schematic/harness ordering discrepancy](https://forums.nesdev.org/viewtopic.php?start=45&t=17213); [developer's VS porting notes](https://www.matthughson.com/2021/02/18/converting-an-nes-game-to-a-vs-system-game/); [NESdev VS hardware](https://www.nesdev.org/wiki/Vs._System); [watchdog circuit analysis](https://forums.nesdev.org/viewtopic.php?t=21337); [TI SN74LS123](https://www.ti.com/product/SN74LS123).
