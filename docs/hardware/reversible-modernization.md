@@ -437,3 +437,26 @@ A later populated side with the eight NES classics and the existing four-bank na
 The 24-page illustrated fidelity report, PDF, raw matrices, scripts and evidence archive are retained separately; all 40 non-native uploaded deliverables were independently downloaded and SHA-256 verified, and 3,993 internal evidence files checked. Overall status is PARTIAL PASS pending the endurance supplement and physical validation. No replacement NES-side EPROM programming, 2C03 PPU installation, physical P2 mapping, reset-circuit validation or cabinet startup has occurred. The priority remains validating the existing P1 power and A/V breakout, then installing and testing the already readback-verified P0 devices.
 
 References: [Nintendo VS pinout](https://mikesarcade.com/cgi-bin/spies.cgi?action=url&page=VS_System.html&type=pinout); [NESdev controller serial order](https://www.nesdev.org/wiki/NES_controller); [schematic/harness ordering discrepancy](https://forums.nesdev.org/viewtopic.php?start=45&t=17213); [developer's VS porting notes](https://www.matthughson.com/2021/02/18/converting-an-nes-game-to-a-vs-system-game/); [NESdev VS hardware](https://www.nesdev.org/wiki/Vs._System); [watchdog circuit analysis](https://forums.nesdev.org/viewtopic.php?t=21337); [TI SN74LS123](https://www.ti.com/product/SN74LS123).
+
+### Side Quest 03B endurance supplement
+
+The eight original full-duration runs and eight short timing/audio top-ups completed. Each title accumulated 15:58.427 of active-controller testing and 10:06.505 of no-input operation (26:04.932 total per title), with the fixed logical DIP `0x00`, passive P2 input model, stock four-screen nametable behavior and nominal modeled 1,200 ms watchdog. Actual gameplay, restart and attract sequences were observed. The active-controller duration includes menus, pauses, deaths and other non-live-gameplay intervals; the evidence does not establish 15 minutes exclusively in live gameplay per title.
+
+| Title | Maximum genuine `$4017` polling gap (ms), endurance supplement | Watchdog expirations |
+| --- | ---: | ---: |
+| Donkey Kong | 17.249 | 0 |
+| Donkey Kong Jr. | 17.127 | 0 |
+| Donkey Kong 3 | 83.408 | 0 |
+| Mario Bros. | 66.739 | 0 |
+| Popeye | 17.265 | 0 |
+| Kung Fu | 25.822 | 0 |
+| Dig Dug II | 135.860 | 0 |
+| Lode Runner | 748.622 | 0 |
+
+Across 752,400 emulated frames and 15,124,544 genuine `$4017` reads, no unexpected resets or crashes occurred. All eight produced measurable audio and returned to recognizable screens after intentional reset; no persistent rendering corruption was observed in captured gameplay. Lode Runner recorded 34 intervals exceeding 500 ms, none exceeding 750 ms, and retained 451.378 ms of observed margin against the nominal 1,200 ms watchdog threshold. The earlier 500 ms stress-test failure remains relevant; the endurance result does not justify shortening the watchdog interval.
+
+**Status: PASS for modeled watchdog endurance, with a gameplay-duration qualification.** This supersedes the pending endurance status in the original 03B entry. The recommended hardware architecture remains unchanged: original RP2A03 and compatible 2C03-family PPU, six 27C512s, isolated A13/A14/A15 selection, passive P2 Start wiring, fixed logical DIP `0x00`, original watchdog and stock four-screen nametables. No additional game-dependent circuitry is indicated for the eight selected classics. Initial bank selection remains power-off; a verified shared reset interlock is required before live switching.
+
+The nine-page illustrated supplement, per-title CSV and complete evidence archive are retained separately. All six new uploads matched Google Drive's independently returned SHA-256 checksums, and all 585 internal evidence files passed internal hash verification. Prior evidence, original ROMs and P0 remain unchanged.
+
+This completes the planned emulation endurance investigation. Actual hardware timing, pinout, device compatibility, reset behavior, electrical tolerances and cabinet operation remain unverified. Resume the physical P0 breakout and staged validation rather than add hardware for unsupported edge cases.
