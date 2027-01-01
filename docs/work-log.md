@@ -1,5 +1,9 @@
 # Restoration Work Log
 
+## 2027-01-01 - Side Quest 03B watchdog endurance supplement completed
+
+All eight original endurance runs and eight timing/audio top-ups completed: each title accumulated 15:58.427 of active-controller testing and 10:06.505 of no-input operation. Across 752,400 frames and 15,124,544 genuine `$4017` reads there were zero nominal-timeout expirations, unexpected resets or crashes. All eight produced measurable audio, recovered recognizable screens after intentional reset and had no persistent rendering corruption in captured gameplay. Lode Runner's worst gap remained 748.622 ms (451.378 ms nominal margin); 34 gaps exceeded 500 ms and none exceeded 750 ms. PASS for modeled watchdog endurance, with the qualification that the active-controller interval is not exclusively live gameplay. The minimum hardware architecture is unchanged. All six supplemental uploads matched independently returned SHA-256 checksums and 585 archive evidence files passed internal verification. See [full endurance results](hardware/reversible-modernization.md#side-quest-03b-endurance-supplement). The prior pending status is retained below as history. P0 and original files remain unchanged; resume physical harness validation.
+
 ## 2027-01-01 - Side Quests 03 and 03B: NES conversion and hardware fidelity
 
 A separate 2C03-family eight-bank emulation study validated the NES ROM layout and 48 conditional source slices. Donkey Kong, Donkey Kong Jr., Donkey Kong 3, Mario Bros., Popeye, Kung Fu, Dig Dug II and Lode Runner operated with a modeled Start interface; 56 directed transitions and 16 active return visits passed in the initial study. The subsequent hardware fidelity tests passed 274/274 modeled controller cases, including simultaneous two-player Mario Bros.; the motherboard schematic supports passive P2 Start contacts 9/11 and Select contacts 8/10, pending physical verification. No additional controller logic is indicated.
