@@ -282,3 +282,79 @@ This is the selected next hardware workflow, not a record of completed programmi
 The preferred Tetris Variant A six-image build was programmed successfully into six 27C256-family EPROMs. Each device was independently read back and the uploaded 32768-byte dump compared against the corresponding reference SHA-256. All six matched exactly (192 KiB total, 24 bank slices covered by full-image hashes). No intermediate Clu Clu Land hardware burn was performed. The [physical programming and readback record](eprom-programming-notes.md#2026-12-31---p0-replacement-eprom-programming-and-physical-readback) contains the device-by-device results.
 
 The next hardware task is the removable P1 44-contact power and A/V breakout, independently validating the ATX supply, power distribution and grounding, RGB conditioning, GBS-8200/LCD interface and audio as needed while bypassing and retaining the original power supply and CRT. P2/control routing will be retained or separately validated as appropriate. The programmed EPROMs will remain out of circuit until the power and breakout path and socket-adapter isolation are checked. The initial runtime test remains SMB bank 0, followed by power-off selection of the remaining banks. Physical programming/readback PASS does not establish electrical compatibility or cabinet runtime PASS.
+
+## 2027-01-01 - Side Quests 02 and 02B: 27C512 eight-bank feasibility
+
+**PARTIAL PASS overall; PASS for the logical eight-bank selection architecture.** These independent software-only experiments extend the original 27C256 concept to six 65536-byte images per fully populated side, each containing eight aligned 8192-byte windows. The intended additional selector is A15, alongside A13 and A14. Stock MAME 0.276 was used with the fixed `smgolf` RP2A03/RP2C04-0002 host; the harness projected selected socket windows into one emulated machine, independently verified the bytes and requested a fresh reset. This is not an electrical test or a demonstration of physical hot switching.
+
+| Bank | A15 A14 A13 | Per-device offset | VS. System set |
+| --- | --- | --- | --- |
+| 0 | 000 | `0x0000` | `smgolf` (Men's Golf) |
+| 1 | 001 | `0x2000` | `ladygolf` (Ladies Golf) |
+| 2 | 010 | `0x4000` | `nvs_machrider` (Mach Rider Endurance) |
+| 3 | 011 | `0x6000` | `vssoccer` (Soccer) |
+| 4 | 100 | `0x8000` | `btlecity` (Battle City) |
+| 5 | 101 | `0xA000` | `starlstr` (Star Luster) |
+| 6 | 110 | `0xC000` | `vsslalom` (Slalom) |
+| 7 | 111 | `0xE000` | `vstetris` (02 alternate) or From Below VS beta 0.10.0 (02B) |
+
+### Side Quest 02: Tetris alternate
+
+The intended homebrew eighth game was initially unavailable, so the explicitly labeled Tetris alternate was tested instead. Six 65536-byte images and all 48 slices passed independent source validation, as did simulated readback and deliberate single-byte corruption detection. All 56 directed distinct-bank transitions passed. The selection fault tests deliberately forced A15 low/high and exchanged A15/A13; all 12 expected bank aliases were detected, not treated as successful requested selections.
+
+The test held the actual emulated RP2C04-0002 palette constant and used ordinary cabinet-equivalent inputs. Seven titles had correct palettes and active gameplay at logical `0x60` and `0x64`. Tetris was playable but had incorrect colors at either setting; `0x40` or `0x44` corrected Tetris and broke Star Luster's palette. Battle City had correct colors at all four settings. Slalom qualified with 1.74 seconds remaining using only ordinary joystick directions, then advanced to Cotton Candy. This establishes bounded usability of standard controls under emulation, not physical ski-control equivalence or completion of every game.
+
+| Validation | Outcome |
+| --- | --- |
+| MAME native audits | 8/8 |
+| Full images and slices | 6/6 images; 48/48 slices |
+| Directed transitions | 56/56 |
+| Deliberate A15 fault aliases | 12/12 detected |
+| Fixed `0x60` / `0x64` | 8 playable; 7 correct palettes |
+| Audio | Not measured in Side Quest 02; documented DIP semantics only |
+
+The retained evidence consists of 46 completed MAME runs, 174 selections, 1044 slice readbacks, 1814 screenshots, 3142 ordinary input events, a 26-page illustrated report, the DIP matrix, logs and scripts. All 29 uploaded deliverables were independently downloaded and SHA-256 verified.
+
+### Side Quest 02B: From Below
+
+The corrected developer-supplied From Below VS beta 0.10.0 archive was subsequently available for testing. Its archive SHA-256 is `c3f7d94844120f1e70921ce5eff6f65881c890e78a28f14582342775c92063ce`. ZIP validation passed all 13 members. Its 32 KiB PRG and 8 KiB CHR payload matches the supplied raw image and five author-supplied EPROM parts. The original NES 2.0 file was independently executed in Mesen libretro 0.9.9, then its supplied EPROM parts were tested using the same stock MAME 0.276 fixed-0002 host. There was no native MAME From Below driver assumed, no ROM patch and no emulator executable modification.
+
+Bank 7 was replaced while banks 0-6 remained unchanged (42/42 slices). All 48 slices and six images passed independent verification. The 8A slot is explicit FF padding, not an additional author ROM or an electrical equivalent of an empty socket. The simulated single-byte corruption at 6C offset `0xE123` correctly identified bank 7. All 56 directed transitions passed again; 151 selections and 906 readbacks (including the 24 fault selections) reproduced all 12 expected aliases.
+
+| Logical DIP | From Below palette | Music | Effects | Common correct-palette setting for all eight |
+| --- | --- | --- | --- | --- |
+| `0x04` | Correct | Enabled | Enabled | No |
+| `0x24` | Correct | Disabled | Enabled | No |
+| `0x44` | Correct | Enabled | Disabled | No |
+| `0x60` | Wrong | Disabled | Disabled | No |
+| `0x64`- `0x67` | Correct | Disabled | Disabled | Yes |
+
+The documented palette and audio fields are different from those used by the native VS titles. Star Luster needs `(DIP & 0xE0) == 0x60`, Battle City needs `(DIP & 0xC0) == 0x40`, and From Below requires `(DIP & 0x1C) == 0x04` for 0002. The intersection is exactly `0x64` through `0x67`; bits `0x20` (music disable) and `0x40` (effects disable) are necessarily set. The complete 256-value matrix enumerated documented logic, while 20 distinct whole-byte values were actually tested in 27 successful MAME runs. This is not a claim that all 256 values were executed.
+
+All four common settings were tested and had zero nonzero audio samples. The 0x64 extended gameplay run also produced entirely zero PCM samples over 159.72 seconds; the matching 0x04 run had nonzero audio. Ordinary joystick/buttons alone cleared 40 lines, reached level 4 and scored 7120 at both settings. Game-over and restart were verified, as were both drop actions, lateral movement and A rotation; two-player behavior and independent B rotation were not established.
+
+| Socket | SHA-256 (experimental From Below 65536-byte images) |
+| --- | --- |
+| 6A | `b8861f84064034c24be6068738ec3b0531f6b8565eb1b6d8a29ea201aabd4f28` |
+| 6B | `04f032612cbfdf818c188112c5d5693dde593fcef056cbe5881ce79325a78bf3` |
+| 6C | `b67b8c9ad10bf3a2b477f07c8be06908c4fd7aee70d5d18477fb0a2bd7ad2dad` |
+| 6D | `855e27751e39607efc22bf12a7702ad677063ded594f5c2c4190cd0a50223ff9` |
+| 8A | `486b4b6987ba87ee6ae8d2a7d182e687b8b10369d5282142ed7da3a65f724dbc` |
+| 8B | `0ca24957767bbbff40fad9efefaa7653846d112473777b84aae98b1b2bab02b2` |
+
+The illustrated report, 256-value matrix, raw evidence, reproducible scripts and experimental image sets remain separate from P0. All 30 uploaded evidence files were independently downloaded and SHA-256 verified. The verified original source collection and earlier experimental artifacts remain unchanged.
+
+### Implications for a later hardware revision
+
+| Configuration | Eight playable | All correct palettes | Common fixed DIP limitation |
+| --- | --- | --- | --- |
+| Tetris alternate | Yes | No | Tetris wrong colors at `0x60/0x64`; Star Luster wrong at `0x40/0x44`. Audio was not independently measured in this experiment. |
+| From Below | Yes | Yes | From Below is entirely silent at every common correct-palette setting, `0x64-0x67`. |
+
+Keep both reference builds. Neither is an unconditional eight-game functional PASS. The common-DIP conflict is not a capacity or address-selection failure. The logical Tetris selector difference (`0x60` vs `0x40`) involves one bit; From Below (`0x64` vs `0x04`) involves two. A future reversible bank-dependent DIP interface could investigate resolving those differences using the existing bank selection, but no such circuit is designed or validated here. The fixed-DIP design remains preferable for minimum complexity.
+
+The 27C512 is not interchangeable with the 27C256 socket middleware as wired: the TMS27C256 uses pin 1 for VPP, whereas the ST M27C512 uses pin 1 as A15 and pin 22 as G/VPP (output enable during reads). Pin 1 must be independently checked and isolated from any board or VPP supply connection before an A15 selector is driven. Pins 26/27 remain A13/A14, with the already documented board-side A14 connection requiring isolation. Confirm exact purchased part, device pinout, programmer profile, timing, power/ground, socket clearance and logic levels before physical implementation. A15 is separate from the existing 27C256 VPP connection; do not apply an A15 selector to the P0 devices. A separate-side PPU/CPU population, selector, DIP, power, reset, inter-CPU behavior and cabinet routing are also unverified. Physical bank changes remain power-off pending validated safe reset/inhibit hardware.
+
+This research is complete at the logical architecture level. No 27C512 devices or PPU hardware were programmed or tested, no new physical purchase or implementation is required for P0, and the existing physically readback-verified 27C256 images and planned P1 breakout are unchanged.
+
+References: [MAME 0.276 VS driver](https://github.com/mamedev/mame/blob/mame0276/src/mame/nintendo/vsnes.cpp); [From Below VS corrected beta](https://mhughson.itch.io/from-below/devlog/212810/vs-system-beta-0100-critical-fix); [developer's VS porting notes](https://www.matthughson.com/2021/02/18/converting-an-nes-game-to-a-vs-system-game/); [TI TMS27C256 datasheet](https://deramp.com/downloads/mfe_archive/050-Component%20Specifications/Texas%20Instruments/Memory%20Components/TI%20TMS27C256.pdf); [ST M27C512 datasheet](https://www.mantech.co.za/Datasheets/Products/M27C512_ST.pdf). Private source ROMs, programming artifacts and evidence are retained separately.
