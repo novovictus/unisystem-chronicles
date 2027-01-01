@@ -1,5 +1,10 @@
 # Restoration Work Log
 
+## 2027-01-01 - Side Quests 02 and 02B: 27C512 eight-bank feasibility
+
+The separate RP2C04-0002 emulation study passed six 64 KiB image builds, all 48 bank slices, all 56 directed bank transitions and all 12 expected A15 fault aliases with eight games. Side Quest 02 used Tetris as the explicit alternate while the corrected From Below archive was unavailable; seven titles had correct colors at `0x60/0x64`, and Tetris remained playable with the wrong palette. Slalom completed its qualifying course with 1.74 seconds remaining using ordinary joystick controls. Side Quest 02B verified the developer-supplied From Below beta 0.10.0, replaced only bank 7 and preserved all 42 earlier bank slices. Eight titles ran with correct palettes at one fixed logical DIP `0x64`, but From Below was demonstrably silent at every common setting `0x64-0x67`; `0x04` enabled both music and effects outside the common palette intersection. Extended play cleared 40 lines and scored 7120; game-over and restart passed. The 27C512 capacity and logical bank-selection concept is a PASS, overall compatibility remains partial, and no physical hardware has been tested. See [detailed Side Quests 02/02B findings and hardware implications](hardware/reversible-modernization.md#2027-01-01---side-quests-02-and-02b-27c512-eight-bank-feasibility). P0 and its programmed 27C256 images are unchanged.
+
+
 ## 2026-12-31 - P0 physical EPROM programming and readback PASS
 
 All six replacement 27C256-family EPROMs (6A, 6B, 6C, 6D, 8A, 8B) were programmed with the validated preferred SMB / alternate Ice Climber / Excitebike Japan / Tetris FF/FF images on the Windows 7 GQ-4X bench. Each was independently dumped and all six 32768-byte readbacks matched the expected SHA-256 hashes, covering all 24 game-bank slices (192 KiB total). The apparent first-chip discrepancy was CertUtil's spaced hexadecimal output, not a hash mismatch. No Clu Clu Land intermediate burn was performed. See [physical programming record](hardware/eprom-programming-notes.md#2026-12-31---p0-replacement-eprom-programming-and-physical-readback).
