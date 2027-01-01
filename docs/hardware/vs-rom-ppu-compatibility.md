@@ -130,9 +130,9 @@ See the [complete eight-bank results, source integrity and DIP field masks](reve
 
 ## 2027-01-01 - 2C03-family NES conversion compatibility
 
-Side Quests 03 and 03B investigated a separate eight-bank NES conversion using the six-ROM VS motherboard layout, original RP2A03, a fixed 2C03-family RGB palette, logical DIP `0x00` and modeled NES Start/Select inputs. The four RP2C04 variants produced incorrect NES colors. The eight classics below were playable with ordinary modeled controls and working audio under the nominal 1,200 ms watchdog; the 25-minute-per-title endurance supplement remains pending.
+Side Quests 03 and 03B investigated a separate eight-bank NES conversion using the six-ROM VS motherboard layout, original RP2A03, a fixed 2C03-family RGB palette, logical DIP `0x00` and modeled NES Start/Select inputs. The four RP2C04 variants produced incorrect NES colors. The eight classics below were playable with ordinary modeled controls and working audio under the nominal 1,200 ms watchdog; the subsequent endurance supplement passed for all eight titles, subject to the active-controller duration qualification below.
 
-| Title | Preferred nametable behavior | Watchdog result at 1,200 ms |
+| Title | Preferred nametable behavior | Initial watchdog result at 1,200 ms |
 | --- | --- | --- |
 | Donkey Kong | Stock four-screen | Pass, bounded run |
 | Donkey Kong Jr. | Stock four-screen | Pass, bounded run |
@@ -146,3 +146,5 @@ Side Quests 03 and 03B investigated a separate eight-bank NES conversion using t
 Dig Dug and Devil World are additional candidates with horizontal-mirroring dependencies; retain stock four-screen for the eight preferred classics. Both Thwaite builds and Micro Mages played at the nominal watchdog timeout, but Micro Mages rendering benefited from horizontal mirroring and the homebrew mapper/hardware requirements remain separate from a stock-board claim. LAN Master did not service the modeled watchdog and is excluded from the intact-watchdog lineup. Japanese Devil World revisions behaved identically in the tested conditions; the European revision introduces PAL timing differences.
 
 See [Side Quests 03/03B hardware fidelity results](reversible-modernization.md#2027-01-01---side-quests-03-and-03b-nes-conversion-and-hardware-fidelity) for the P2 mapping, watchdog polling gaps, reset sequence, evidence and physical requirements. These are conditional emulation results, not a replacement for the installed RP2C04-0004 P0 configuration or a recommendation to change its logical DIP `0xD0`.
+
+The [03B endurance supplement](reversible-modernization.md#side-quest-03b-endurance-supplement) subsequently completed with zero watchdog expirations, crashes or unexpected resets across all eight titles; every title produced measurable audio. Each accumulated 15:58.427 of active-controller testing and 10:06.505 of no-input operation. This does not establish 15 minutes exclusively in live gameplay. Lode Runner retained the worst-case observed polling gap of 748.622 ms, leaving 451.378 ms of nominal watchdog margin. No changes to the preferred shared hardware or logical DIP `0x00` are indicated; physical validation remains pending.
