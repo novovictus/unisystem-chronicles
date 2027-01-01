@@ -121,3 +121,9 @@ See [final P0 candidate and emulation validation](reversible-modernization.md#20
 ## 2026-12-31 - Side Quest 01 architectural compatibility survey
 
 The independent [Side Quest 01 results](side-quest-01-architectural-compatibility.md) cover 33 additional game sets tested in stock MAME with the fixed RP2C04-0004 motherboard model and native controls. Sixteen were playable in the bounded test (two correct palette, fourteen wrong palette), two reached light-gun selection prompts, two RC2C05 sets failed initialization, and thirteen native mapper/special hardware sets could not be made coherently playable through the fixed-ROM projection methodology. The detailed results separate logical CHR population, palette differences, PPU register behavior and mapper or writable-CHR dependencies. They do not widen the verified physical P0 scope.
+
+## 2027-01-01 - RP2C04-0002 eight-bank DIP intersection
+
+Side Quests 02 and 02B tested the same seven native VS sets in a fixed `smgolf` RP2C04-0002 emulated host, with Tetris or From Below VS beta 0.10.0 as the eighth bank. Battle City and Star Luster have correct colors together at `0x60/0x64`; Tetris requires `0x40/0x44` for correct colors, which breaks Star Luster's palette. From Below instead supplies a common all-eight correct-palette intersection exactly at `0x64-0x67`, but all four settings measurably silence both its music and effects. Its correct-palette, fully enabled audio setting `0x04` does not satisfy the other seven-game lineup. These are logical DIP bytes, not verified physical switch positions.
+
+See the [complete eight-bank results, source integrity and DIP field masks](reversible-modernization.md#2027-01-01---side-quests-02-and-02b-27c512-eight-bank-feasibility). The installed RP2C04-0004 P0 remains unchanged. No physical 0002 configuration has been tested.
