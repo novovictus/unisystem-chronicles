@@ -103,3 +103,7 @@ Verify the complete original attribution and usage terms for each title before a
 - [ ] For future tests, capture executable/package identity, script hash, declared host driver/PPU/palette, ROM source identities, configuration and diagnostics, commands, exit status, independent checks and exact artifact manifest as part of each run.
 
 No outstanding documentation task changes the accepted P0 programming files or implies electrical qualification of the experimental eight-bank builds.
+
+## 2027-01-02: SQ04 / SQ04B evidence and data catalog
+
+The compatibility survey used MAME 0.276 VS motherboard emulation and independent NES native baseline checks (Nestopia libretro 1.50). Original illustrated reports, detailed test scripts and logs, archive inventories and source/output hash manifests were preserved in the research evidence collection. The [SQ04/SQ04B record](side-quest-04-nes-compatibility.md) points to metadata extracts of the complete final title/variant results, priority endurance, short-test, delta and source-integrity tables plus the original evidence manifests. The [catalog and presets](../../scripts/catalog/README.md) are data only and do not modify the existing validated P0 tooling. The future menu-driven engine and additional physical validation remain deferred.

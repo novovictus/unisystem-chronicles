@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "profile_id": "nes-nrom-2c03",
+  "status": "proposed_not_assembled",
+  "bank_index_base": 0,
+  "primary": [
+    {
+      "preset_id": "theme-1",
+      "name": "Nintendo and early arcade classics",
+      "bank_title_ids": [
+        "donkey-kong",
+        "donkey-kong-jr",
+        "donkey-kong-3",
+        "mario-bros",
+        "popeye",
+        "kung-fu",
+        "wrecking-crew",
+        "donkey-kong-jr-math"
+      ]
+    },
+    {
+      "preset_id": "theme-2",
+      "name": "Maze and puzzle action",
+      "bank_title_ids": [
+        "pac-man",
+        "ms-pac-man",
+        "dig-dug-ii-trouble-in-paradise",
+        "mappy",
+        "bomberman",
+        "lode-runner",
+        "nuts-milk",
+        "chack-n-pop"
+      ]
+    },
+    {
+      "preset_id": "theme-3",
+      "name": "Shooters and space action",
+      "bank_title_ids": [
+        "space-invaders",
+        "millipede",
+        "xevious",
+        "defender-ii",
+        "star-force",
+        "geimos",
+        "volguard-ii",
+        "warpman"
+      ]
+    },
+    {
+      "preset_id": "theme-4",
+      "name": "Sports, fighting and racing",
+      "bank_title_ids": [
+        "baseball",
+        "ice-hockey",
+        "10-yard-fight",
+        "volleyball",
+        "m-u-s-c-l-e-tag-team-match",
+        "urban-champion",
+        "road-fighter",
+        "antarctic-adventure"
+      ]
+    },
+    {
+      "preset_id": "theme-5",
+      "name": "Adventure and curiosities",
+      "bank_title_ids": [
+        "elevator-action",
+        "circus-charlie",
+        "pac-land",
+        "sonson",
+        "the-tower-of-druaga",
+        "super-tetris-ii",
+        "virus",
+        "thwaite"
+      ]
+    }
+  ],
+  "variety": [
+    {
+      "preset_id": "variety-1",
+      "name": "Variety 1",
+      "bank_title_ids": [
+        "donkey-kong",
+        "mappy",
+        "space-invaders",
+        "baseball",
+        "kung-fu",
+        "lode-runner",
+        "circus-charlie",
+        "virus"
+      ]
+    },
+    {
+      "preset_id": "variety-2",
+      "name": "Variety 2",
+      "bank_title_ids": [
+        "mario-bros",
+        "pac-man",
+        "xevious",
+        "ice-hockey",
+        "elevator-action",
+        "nuts-milk",
+        "road-fighter",
+        "geimos"
+      ]
+    },
+    {
+      "preset_id": "variety-3",
+      "name": "Variety 3",
+      "bank_title_ids": [
+        "donkey-kong-jr",
+        "ms-pac-man",
+        "millipede",
+        "volleyball",
+        "pac-land",
+        "wrecking-crew",
+        "star-force",
+        "antarctic-adventure"
+      ]
+    },
+    {
+      "preset_id": "variety-4",
+      "name": "Variety 4",
+      "bank_title_ids": [
+        "popeye",
+        "dig-dug-ii-trouble-in-paradise",
+        "defender-ii",
+        "m-u-s-c-l-e-tag-team-match",
+        "sonson",
+        "chack-n-pop",
+        "volguard-ii",
+        "super-tetris-ii"
+      ]
+    },
+    {
+      "preset_id": "variety-5",
+      "name": "Variety 5",
+      "bank_title_ids": [
+        "donkey-kong-3",
+        "bomberman",
+        "warpman",
+        "10-yard-fight",
+        "urban-champion",
+        "the-tower-of-druaga",
+        "donkey-kong-jr-math",
+        "thwaite"
+      ]
+    }
+  ],
+  "greatest_hits": {
+    "name": "Greatest Hits",
+    "bank_title_ids": [
+      "donkey-kong",
+      "mario-bros",
+      "pac-man",
+      "space-invaders",
+      "elevator-action",
+      "bomberman",
+      "kung-fu",
+      "ice-hockey"
+    ]
+  },
+  "personal": {
+    "name": "Personal main picks",
+    "bank_choices": [
+      [
+        "donkey-kong",
+        "donkey-kong-jr"
+      ],
+      [
+        "bomberman"
+      ],
+      [
+        "space-invaders"
+      ],
+      [
+        "lode-runner"
+      ],
+      [
+        "virus"
+      ],
+      [
+        "dig-dug-ii-trouble-in-paradise"
+      ],
+      [
+        "millipede"
+      ],
+      [
+        "pac-man",
+        "ms-pac-man"
+      ]
+    ]
+  },
+  "alternate_title_ids": [
+    "popeye-no-eigo-asobi"
+  ],
+  "custom": {
+    "status": "future_engine_only",
+    "bank_count": 8,
+    "bank_title_ids": []
+  }
+}

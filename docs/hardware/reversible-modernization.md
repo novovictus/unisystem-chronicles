@@ -460,3 +460,9 @@ Across 752,400 emulated frames and 15,124,544 genuine `$4017` reads, no unexpect
 The nine-page illustrated supplement, per-title CSV and complete evidence archive are retained separately. All six new uploads matched Google Drive's independently returned SHA-256 checksums, and all 585 internal evidence files passed internal hash verification. Prior evidence, original ROMs and P0 remain unchanged.
 
 This completes the planned emulation endurance investigation. Actual hardware timing, pinout, device compatibility, reset behavior, electrical tolerances and cabinet operation remain unverified. Resume the physical P0 breakout and staged validation rather than add hardware for unsupported edge cases.
+
+## 2027-01-02: SQ04 / SQ04B NES survey closeout
+
+The expanded NES survey and targeted endurance shakedown are complete. Across 267 distinct variants and 169 titles, 41 titles remain in the recommended emulation-only candidate pool (40 primary, one alternate), with Spelunker held in reserve after a narrow nominal watchdog pass and Spy vs. Spy excluded after five nominal expirations. Thwaite passed endurance and reduced watchdog diagnostics. See the [complete research record, preserved test tables and evidence hashes](side-quest-04-nes-compatibility.md) and [data-only candidate catalog and proposed pack selections](../../scripts/catalog/README.md).
+
+The future menu-driven configuration/build engine is documented but deferred. No pack builds, physical NES tests or additional hardware requirements are authorized by these results. The physical P0 four-game programmed/readback-verified EPROM set remains unchanged; the next hands-on milestone is the reversible P1 harness/breakout construction, not the NES expansion.

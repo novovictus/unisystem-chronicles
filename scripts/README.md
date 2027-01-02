@@ -209,3 +209,7 @@ The harness models the logical effect of the two common external address bits by
 See the [results and limitations](../docs/hardware/reversible-modernization.md#2026-12-30---mame-logical-bank-selection-validation) and [compatibility notes](../docs/hardware/vs-rom-ppu-compatibility.md). Extended DIP/padding experiments are not part of this baseline harness.
 
 References: [MAME 0.276 VS driver](https://github.com/mamedev/mame/blob/mame0276/src/mame/nintendo/vsnes.cpp), [MAME CLI](https://docs.mamedev.org/commandline/commandline-all.html), [Lua core](https://docs.mamedev.org/luascript/ref-core.html), [memory regions](https://docs.mamedev.org/luascript/ref-mem.html), [device/screen API](https://docs.mamedev.org/luascript/ref-devices.html).
+
+## Future NES candidate catalog (data only)
+
+The [validated-title catalog and proposed presets](catalog/README.md) capture SQ04/SQ04B emulation findings for a conditional eight-bank 2C03-compatible NES expansion. The CSV and JSON are planning data only, not supported inputs to the existing P0 builder. A future menu-driven custom configuration engine is specified there; no engine or new programming images have been implemented. See the [survey evidence and limitations](../docs/hardware/side-quest-04-nes-compatibility.md).

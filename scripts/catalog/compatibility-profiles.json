@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "id": "nes-nrom-2c03",
+      "status": "emulation_only_hardware_unverified",
+      "cpu": "RP2A03",
+      "ppu": "2C03-compatible RGB",
+      "logical_dip": "0x00",
+      "nametable_mirroring": "stock four-screen",
+      "controls": "common passive P2 Start/Select interface, not yet built",
+      "watchdog_nominal_ms": 1200,
+      "mapper": 0,
+      "allowed_prg_kib": [
+        16,
+        32
+      ],
+      "allowed_chr_kib": [
+        8
+      ],
+      "eprom_type": "27C512",
+      "eprom_count": 6,
+      "eprom_size_bytes": 65536,
+      "bank_count": 8,
+      "bank_bytes_per_eprom": 8192,
+      "address_selection": [
+        "A13",
+        "A14",
+        "A15"
+      ],
+      "selection_policy": "power off initially; no live selection until verified shared reset and isolation",
+      "pack_status": "not assembled",
+      "physical_validation": false
+    }
+  ]
+}
